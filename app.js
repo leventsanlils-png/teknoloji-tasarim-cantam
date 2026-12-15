@@ -153,7 +153,7 @@ R.ana = () => {
   const w7 = wk(7), w8 = wk(8);
   const DAY = [['Ders başı', 'Günün kavramı: ' + w[0], '#eslestir'], [w7.t, w7.d, '#' + w7.h], [w8.t, w8.d, '#' + w8.h], ['Ders sonu', 'Çıkış kartı ya da 5 soruluk test', '#quiz']];
   V.innerHTML = `<section class="dash"><div class="dl">
-   <div class="eye">TEKNOLOJİ VE TASARIM · 7-8. SINIF</div><div class="logo1" style="font-size:clamp(30px,3.4vw,42px)">LEVENT ŞANLI<br>T.T ÇANTAM<i>.</i></div>
+   <img class="lg" src="logo.webp" alt="LEVENT ŞANLI T.T ÇANTAM" width="600" height="577" style="max-width:260px;margin:-10px auto 0">
    ${A.user ? `<div class="pill">Giriş: ${esc(A.admin ? 'Yönetici' : (A.prof?.ad || A.user.email))}</div><div class="row">${A.admin ? '<a class="btn sm" href="#yonetim">Yönetim paneli</a>' : ''}<a class="btn sm alt" href="#cikis">Çıkış</a></div>` : `<div class="row" style="margin-bottom:6px"><a class="btn sm" href="#giris-yonetici">Yönetici Girişi</a><a class="btn sm alt" href="#giris-ogretmen">Öğretmen Girişi</a></div>`}
    <div class="pill">Müfredat: TYMM 2026-2027 · HAZIR</div><div class="pill">17 ünite · ${nq} soru · ${GAMES.length + APPS.length + TOOLS.length} araç</div>
    <button class="orb2" id="orb" aria-label="Küreye dokun, sesli selamlama"><span class="r1"></span><span class="r2"></span><span class="ball"><span class="wave">${[...Array(15)].map((_, i) => `<i style="animation-delay:${(i % 5) * .12}s;height:${8 + ((i * 7) % 18)}px"></i>`).join('')}</span><b id="ost">Hazır</b></span></button>
@@ -934,10 +934,9 @@ R.giris = (tip) => {
   tip = tip || 'ogretmen';
   const pre = A.mode != 'firebase';
   V.innerHTML = `<section class="dash" style="grid-template-columns:minmax(0,1fr) minmax(0,440px);align-items:center">
-  <div class="dl" style="align-items:flex-start"><div class="eye">TEKNOLOJİ VE TASARIM · 7-8. SINIF</div>
-   <div class="logo1" style="font-size:clamp(40px,6vw,72px)">LEVENT ŞANLI<br>T.T ÇANTAM<i>.</i></div>
-   <p style="max-width:34em">Üniteler, ders oyunları, öğrenci uygulamaları ve öğretmen araçları. Öğretmenler kendi hesabını oluşturup giriş yapar.</p>
-   <button class="orb2" style="margin:10px 0" tabindex="-1" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="ball"><span class="wave">${[...Array(15)].map((_, i) => `<i style="height:${8 + ((i * 7) % 18)}px"></i>`).join('')}</span><b>Giriş</b></span></button></div>
+  <div class="dl" style="align-items:center;text-align:center"><img class="lg" src="logo.webp" alt="LEVENT ŞANLI T.T ÇANTAM" width="600" height="577" style="max-width:min(460px,90vw)">
+   <h1 class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">LEVENT ŞANLI T.T ÇANTAM</h1>
+   <p style="max-width:34em">Üniteler, ders oyunları, öğrenci uygulamaları ve öğretmen araçları. Öğretmenler kendi hesabını oluşturup giriş yapar.</p></div>
   <div class="card" style="padding:24px">
    <div class="tabs" role="tablist"><button data-g="yonetici" class="${tip == 'yonetici' ? 'on' : ''}">Yönetici Girişi</button><button data-g="ogretmen" class="${tip == 'ogretmen' ? 'on' : ''}">Öğretmen Girişi</button><button data-g="kayit" class="${tip == 'kayit' ? 'on' : ''}">Hesap Oluştur</button></div>
    ${pre ? `<p class="out" style="margin-top:12px">Hesap sistemi Çanta'nın web sitesinde (Firebase) çalışır. Bu önizlemede giriş kapalıdır.</p><a class="btn" style="width:100%;margin-top:10px" href="#ana">Önizlemeye devam et</a>` :

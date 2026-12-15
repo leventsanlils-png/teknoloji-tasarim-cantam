@@ -14,6 +14,7 @@
 | Dosya | İçerik |
 |---|---|
 | `index.html` | Sayfa yapısı ve tasarım (sarı-siyah asistan paneli) |
+| `logo.webp`, `favicon.png` | Levent Şanlı T.T Çantam logosu ve sekme simgesi |
 | `data.js` | Tüm müfredat, etkinlik, soru ve oyun verisi |
 | `app.js` | Uygulama, araçlar, giriş ve yönetim paneli |
 | `firebase-config.js` | Firebase web ayarları (Firebase Hosting'de boş kalabilir) |
