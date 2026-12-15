@@ -1056,6 +1056,8 @@ const route = () => {
   else if (R[p] && p[0] != '_') R[p](a, b); else R.ana();
   window.scrollTo(0, 0);
 };
+/* Uygulama olarak yüklenebilsin (PWA); claude.ai önizlemesinde kapalı */
+if ('serviceWorker' in navigator && location.protocol == 'https:' && !/claude/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 addEventListener('hashchange', route); route();
 initAuth().then(() => { if (A.mode != 'firebase') route(); });
 }

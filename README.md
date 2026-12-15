@@ -47,3 +47,8 @@ firebase deploy --only hosting,firestore
 - `eokul/` E-Okul Veri Aktarma Sistemi (Öğretmen araçları → E-Okul Veri Aktarma, `#eokul`). Çanta'da giriş yapan öğretmenin verisi Firestore `olcek/{uid}` belgesine kaydedilir; tek başına açılınca tarayıcıda saklanır.
 - `turnuva7/` Tasarım ve Teknoloji Turnuvası, 7. sınıf 1. ünite (Ders oyunları ve Üniteler → 7. sınıf, `#turnuva7`).
 - `atolye8/` Tasarım Atölyesi Oyunu, 8. sınıf (Ders oyunları ve Üniteler → 8. sınıf, `#atolye8`).
+
+## Uygulama olarak kurma
+
+- **PWA (Android, iPhone, bilgisayar):** Site `manifest.webmanifest` ve `sw.js` ile yüklenebilir. Chrome'da "Uygulamayı yükle / Ana ekrana ekle", iPhone Safari'de Paylaş → "Ana Ekrana Ekle".
+- **Android APK:** `android/` klasörü siteyi açan bir Trusted Web Activity (paket `tr.ttcantam.app`). `android/` değişince GitHub Actions APK'yı derler ve "apk" adlı sürüme (Releases) `TT-CANTAM.apk` olarak koyar. Site içeriği güncellendiğinde APK'yı yeniden kurmak gerekmez.
