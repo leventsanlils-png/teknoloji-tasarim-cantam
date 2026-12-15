@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasarım ve Teknoloji Turnuvası – 7. Sınıf 1. Ünite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#2b3a8c;--bg2:#11163a;--card:#1f2a6b;--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:'Nunito',system-ui,sans-serif;background:radial-gradient(circle at 20% 0%,var(--bg1),var(--bg2) 65%);color:#fff;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+h1,h2,h3,.baloo{font-family:'Baloo 2','Nunito',sans-serif;margin:0}
+button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+.btn{border:none;border-radius:16px;padding:.7em 1.4em;font-size:clamp(16px,1.6vw,24px);font-weight:900;color:#11163a;background:#ffc23d;box-shadow:0 5px 0 #b8841a}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b8841a}
+.btn.g{background:#3ecf8e;box-shadow:0 5px 0 #1f8a5b}
+.btn.ghost{background:rgba(255,255,255,.12);color:#fff;box-shadow:none;border:2px solid var(--line)}
+.btn.sm{font-size:clamp(13px,1.1vw,17px);padding:.5em 1em}
+.btn.red{background:#e63946;color:#fff;box-shadow:0 5px 0 #8f1d27}
+
+/* SETUP */
+#setup{overflow:auto;align-items:center;padding:3vh 3vw}
+.hero{text-align:center;margin-bottom:2vh}
+.hero h1{font-size:clamp(30px,4.2vw,62px);line-height:1;text-shadow:0 4px 0 rgba(0,0,0,.3)}
+.hero p{opacity:.85;font-size:clamp(14px,1.4vw,20px);margin:.5em 0 0}
+.setwrap{display:grid;grid-template-columns:1.1fr 1fr;gap:2vw;width:min(1300px,100%)}
+.box{background:rgba(255,255,255,.07);border:2px solid var(--line);border-radius:24px;padding:1.4em}
+.box h3{font-size:clamp(18px,1.7vw,26px);margin-bottom:.4em}
+input[type=text]{flex:1;min-width:180px;border-radius:14px;border:2px solid var(--line);background:rgba(0,0,0,.25);color:#fff;font:800 clamp(16px,1.4vw,22px) 'Nunito',system-ui,sans-serif;padding:.55em .8em;user-select:text;-webkit-user-select:text;outline:none}
+input[type=text]:focus{border-color:#ffc23d}
+.seg.sube button{min-width:2.4em;font-size:clamp(16px,1.4vw,22px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;max-height:28vh;min-height:90px;overflow:auto;background:rgba(0,0,0,.2);border:2px dashed var(--line);border-radius:16px;padding:10px;align-content:flex-start}
+.chip{display:inline-flex;align-items:center;gap:.4em;background:rgba(255,255,255,.14);border-radius:999px;padding:.3em .4em .3em .8em;font-weight:800;font-size:clamp(14px,1.2vw,18px);animation:pop .3s}
+.chip i{font-style:normal;opacity:.6;font-size:.85em}
+.chip button{border:none;background:rgba(230,57,70,.85);color:#fff;border-radius:50%;width:1.6em;height:1.6em;font-weight:900;line-height:1;padding:0}
+.chips .empty{opacity:.6;font-weight:700;margin:auto}
+textarea{width:100%;height:34vh;min-height:200px;border-radius:16px;border:2px solid var(--line);background:rgba(0,0,0,.25);color:#fff;font:700 clamp(15px,1.3vw,20px) 'Nunito',system-ui,sans-serif;padding:.7em;resize:vertical;user-select:text;-webkit-user-select:text}
+.row{display:flex;align-items:center;gap:.8em;flex-wrap:wrap;margin:.6em 0;font-size:clamp(14px,1.2vw,19px)}
+.seg{display:inline-flex;background:rgba(0,0,0,.25);border-radius:14px;padding:4px;gap:4px}
+.seg button{border:none;background:transparent;color:#fff;font-weight:800;padding:.45em .9em;border-radius:10px;font-size:inherit}
+.seg button.on{background:#ffc23d;color:#11163a}
+.info{font-size:clamp(13px,1.1vw,17px);line-height:1.5;opacity:.92}
+.info b{color:#ffc23d}
+.pill{display:inline-block;background:rgba(255,255,255,.12);border-radius:999px;padding:.2em .8em;font-weight:800}
+.chk{display:flex;align-items:center;gap:.5em;cursor:pointer}
+.chk input{width:22px;height:22px}
+.err{color:#ff8a8a;font-weight:800;min-height:1.3em}
+
+/* BRACKET */
+#bracket{padding:2.5vh 2vw}
+.bhead{display:flex;align-items:center;gap:1em;margin-bottom:2vh;flex-wrap:wrap}
+.bhead h2{font-size:clamp(24px,2.8vw,42px)}
+.bhead .sp{flex:1}
+.cols{flex:1;display:flex;gap:1.5vw;overflow:auto;padding-bottom:1vh}
+.col{min-width:230px;flex:1;display:flex;flex-direction:column;gap:1.2vh}
+.col h3{text-align:center;font-size:clamp(18px,1.8vw,28px);background:rgba(255,255,255,.08);border-radius:14px;padding:.3em}
+.grp{background:rgba(255,255,255,.07);border:3px solid var(--line);border-radius:18px;padding:.7em .9em}
+.grp.next{border-color:#ffc23d;box-shadow:0 0 0 4px rgba(255,194,61,.25);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(255,194,61,.05)}}
+.grp .gt{display:flex;justify-content:space-between;align-items:center;font-weight:900;margin-bottom:.3em;color:#ffc23d}
+.grp .pn{display:flex;align-items:center;gap:.4em;padding:.15em 0;font-weight:800;font-size:clamp(14px,1.2vw,18px)}
+.grp .pn.w{color:#3ecf8e}
+.grp .pn.l{opacity:.45}
+.grp .pn .s{margin-left:auto;font-size:.85em;opacity:.8}
+
+/* GAME */
+.gh{display:flex;align-items:center;gap:1vw;padding:1vh 1.5vw;height:9vh;min-height:56px}
+.gh .tag{background:rgba(255,255,255,.12);border-radius:12px;padding:.35em .8em;font-weight:900;font-size:clamp(14px,1.5vw,22px);white-space:nowrap}
+.gh .sp{flex:1}
+.timer{width:clamp(56px,7vh,90px);height:clamp(56px,7vh,90px);border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 clamp(24px,3.4vh,44px) 'Baloo 2',Nunito,system-ui,sans-serif;background:conic-gradient(#3ecf8e var(--p,100%),rgba(255,255,255,.12) 0);position:relative}
+.timer::before{content:'';position:absolute;inset:7px;border-radius:50%;background:#1a2260}
+.timer span{position:relative}
+.timer.hot{background:conic-gradient(#e63946 var(--p,100%),rgba(255,255,255,.12) 0);animation:shake .3s infinite}
+@keyframes shake{50%{transform:scale(1.07)}}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 2vw;gap:1.6vh;min-height:0}
+.qcat{font-weight:900;color:#ffc23d;font-size:clamp(13px,1.3vw,19px);letter-spacing:.06em;text-transform:uppercase}
+.qtext{font:800 clamp(20px,3vw,46px)/1.18 'Baloo 2',Nunito,system-ui,sans-serif;text-align:center;max-width:94vw}
+.qsvg{height:20vh;max-width:70vw;background:#fff;border-radius:18px;padding:6px}
+.qsvg svg{height:100%;width:auto;display:block}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:1.2vh 1.2vw;width:min(1500px,96vw)}
+.opts.tf{grid-template-columns:1fr 1fr;width:min(900px,80vw)}
+.opt{border-radius:16px;padding:.5em .8em;display:flex;align-items:center;gap:.6em;font-weight:900;font-size:clamp(16px,2.1vw,32px);min-height:7vh;box-shadow:0 5px 0 rgba(0,0,0,.3);transition:.25s;position:relative}
+.opt .sh{font-size:1.3em;width:1.4em;text-align:center}
+.opt .who{margin-left:auto;display:flex;gap:2px;font-size:.9em}
+.opts.rev .opt{opacity:.28}
+.opts.rev .opt.right{opacity:1;transform:scale(1.03);outline:6px solid #fff}
+.exp{display:none;align-items:center;gap:1.2vw;background:rgba(255,255,255,.1);border:2px solid var(--line);border-radius:18px;padding:.7em 1.1em;width:min(1500px,96vw);font-size:clamp(14px,1.5vw,22px);font-weight:700}
+.exp.on{display:flex}
+.exp .t{flex:1}
+.exp b{color:#ffc23d}
+.panels{display:grid;gap:1vw;padding:0 1vw 1.2vh;height:33vh;min-height:200px}
+.panel{background:rgba(255,255,255,.07);border:4px solid var(--c);border-radius:22px;display:flex;flex-direction:column;position:relative;overflow:hidden;transition:opacity .3s}
+.ph{display:flex;align-items:center;gap:.4em;padding:.25em .7em;background:var(--c);color:#11163a;font-weight:900;font-size:clamp(15px,1.8vw,28px)}
+.ph .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph .sc{margin-left:auto;font-family:'Baloo 2',Nunito,system-ui,sans-serif;background:rgba(0,0,0,.18);color:#fff;border-radius:10px;padding:0 .45em}
+.pb{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px}
+.ab{border:none;border-radius:16px;color:#fff;font-weight:900;font-size:clamp(26px,4vw,64px);display:flex;align-items:center;justify-content:center;gap:.15em;box-shadow:0 6px 0 rgba(0,0,0,.35);touch-action:none}
+.ab small{font-size:.45em}
+.ab:active{transform:translateY(3px)}
+.pmsg{position:absolute;left:0;right:0;top:calc(50% + .8em);transform:translateY(-50%);text-align:center;font:800 clamp(20px,2.8vw,46px) 'Baloo 2',Nunito,system-ui,sans-serif;display:none;padding:0 .3em}
+.panel.locked .pb{visibility:hidden}
+.panel.locked .pmsg{display:block}
+.panel.ok{background:rgba(62,207,142,.28)}
+.panel.bad{background:rgba(230,57,70,.28)}
+.panel.out{opacity:.18}
+.pop{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+
+/* OVERLAY / MODAL */
+.ov{position:absolute;inset:0;background:rgba(8,11,35,.86);display:none;align-items:center;justify-content:center;z-index:30;padding:3vh 3vw}
+.ov.on{display:flex}
+.card.wide{max-width:96vw;width:96vw}
+.card{background:var(--card);border:3px solid var(--line);border-radius:30px;padding:4vh 4vw;text-align:center;max-width:min(1100px,92vw);max-height:92vh;overflow:auto;animation:pop .45s}
+.card .big{font-size:clamp(50px,9vh,110px);line-height:1}
+.card h2{font-size:clamp(28px,3.6vw,56px);margin:.2em 0}
+.card p{font-size:clamp(16px,1.7vw,26px);font-weight:700;opacity:.92;margin:.4em 0 1em}
+.rank{display:flex;flex-direction:column;gap:1vh;margin:2vh auto;min-width:min(700px,80vw)}
+.rk{display:flex;align-items:center;gap:.7em;background:rgba(255,255,255,.08);border-radius:16px;padding:.5em 1em;font-weight:900;font-size:clamp(18px,2.2vw,34px);border-left:10px solid var(--c)}
+.rk .s{margin-left:auto;font-family:'Baloo 2',Nunito,system-ui,sans-serif}
+.rk.first{background:rgba(255,194,61,.25)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-top:1em;text-align:left}
+.fc{aspect-ratio:16/9;width:100%;perspective:1200px;cursor:pointer}
+.fc .in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.fc.f .in{transform:rotateY(180deg)}
+.fc .fa,.fc .ba{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;padding:.8em;text-align:center}
+.fc .fa{background:var(--c);color:#11163a;font:800 clamp(26px,2.4vw,40px) 'Baloo 2',Nunito,system-ui,sans-serif}
+.fc .ba{background:#fff;color:#11163a;transform:rotateY(180deg);font-weight:800;font-size:clamp(16px,1.35vw,22px);line-height:1.35;padding:1em 1.3em}
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#confetti{position:absolute;inset:0;pointer-events:none;z-index:40}
+.trophy{font-size:clamp(90px,18vh,200px);animation:pop .8s, float 2.5s ease-in-out .8s infinite}
+@keyframes float{50%{transform:translateY(-12px)}}
+.champ{font:800 clamp(40px,7vw,110px)/1 'Baloo 2',Nunito,system-ui,sans-serif;color:#ffc23d;text-shadow:0 6px 0 rgba(0,0,0,.35)}
+.floatbtns{position:absolute;right:1.2vw;bottom:1.2vh;display:flex;gap:8px;z-index:5}
+.stage.v{gap:1vh}.stage.v .qtext{font-size:clamp(18px,2.4vw,36px)}.stage.v .opt{min-height:5.5vh;font-size:clamp(15px,1.8vw,28px);padding:.35em .8em}.stage.v .qsvg{height:17vh}
+@media (max-width:900px){.setwrap{grid-template-columns:1fr}}
+</style>
+<style>
+/* T.T ÇANTAM teması: sarı #ffc21a / siyah */
+:root{--bg1:#1a1a1c;--bg2:#0b0b0c;--card:#151516;--line:#2c2c2e}
+.seg button.on{background:#ffc21a}
+</style>
+</head>
+<body>
+
+<!-- KURULUM -->
+<section id="setup" class="screen on">
+  <div class="hero">
+    <div style="font-size:clamp(40px,7vh,80px)">🏆⚙️🎨</div>
+    <h1>Tasarım ve Teknoloji Turnuvası</h1>
+    <p>7. Sınıf • 1. Ünite: <b>Teknoloji Öğreniyorum</b> & <b>Temel Tasarım</b> • 2–4 oyunculu, süreye karşı yarış</p>
+  </div>
+  <div class="setwrap">
+    <div class="box">
+      <h3>🏫 Sınıf ve Şube</h3>
+      <div class="row">Sınıf seviyesi: <span class="pill lvl">7. Sınıf</span></div>
+      <div class="row">Şube:
+        <div class="seg sube" id="subeSeg"><button data-v="A" class="on">A</button><button data-v="B">B</button><button data-v="C">C</button><button data-v="D">D</button><button data-v="E">E</button><button data-v="F">F</button><button data-v="G">G</button><button data-v="H">H</button></div>
+      </div>
+      <h3 style="margin-top:.6em">👩‍🎓 Öğrenci Ekle <span class="pill" id="subeTag">7-A</span></h3>
+      <div class="row addrow">
+        <input id="newName" type="text" maxlength="30" placeholder="Öğrencinin adını yazın…" autocomplete="off">
+        <button class="btn g sm" id="addBtn">➕ Ekle</button>
+        <button class="btn ghost sm" id="bulkBtn">📋 Toplu Ekle</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="row"><span class="pill" id="cnt">0 öğrenci</span><span id="plan" class="info"></span><span style="flex:1"></span><button class="btn ghost sm" id="clearBtn">🗑 Listeyi Temizle</button></div>
+      <div class="info">Öğrenci listesi her şube için ayrı kaydedilir. 2–4 öğrenci varsa doğrudan tek maç (final) oynanır.</div>
+      <label class="chk row"><input type="checkbox" id="shuf" checked> Grupları kura ile (karışık) oluştur</label>
+      <div class="err" id="err"></div>
+      <div class="row">
+        <button class="btn g" id="startBtn">🚀 Turnuvayı Başlat</button>
+        <button class="btn ghost" id="resumeBtn" style="display:none">↩ Kayıtlı Turnuvaya Devam</button>
+        <button class="btn ghost" id="cardsBtn">📚 Kavram Kartları</button>
+      </div>
+    </div>
+    <div class="box">
+      <h3>⚙️ Ayarlar</h3>
+      <div class="row">Maç uzunluğu:
+        <div class="seg" id="lenSeg">
+          <button data-v="kisa">Kısa (8 soru)</button><button data-v="normal" class="on">Normal (11)</button><button data-v="uzun">Uzun (15)</button>
+        </div>
+      </div>
+      <div class="row">Soru süresi:
+        <div class="seg" id="timeSeg">
+          <button data-v="15">15 sn</button><button data-v="20" class="on">20 sn</button><button data-v="30">30 sn</button>
+        </div>
+      </div>
+      <div class="row">Ses:
+        <div class="seg" id="sndSeg"><button data-v="1" class="on">Açık</button><button data-v="0">Kapalı</button></div>
+      </div>
+      <h3 style="margin-top:1em">📋 Nasıl Oynanır?</h3>
+      <div class="info">
+        • Sınıf <b>4'erli gruplara</b> ayrılır. Her grup bir maç oynar, <b>grup birincisi</b> üst tura çıkar. Tur tur ilerlenir, <b>Final</b>i kazanan <b>ŞAMPİYON</b> olur.<br>
+        • Oyuncular tahtanın önünde yan yana durur; herkes <b>kendi renkli panelindeki</b> tuşlara basar. Çoklu dokunmatik destekler, aynı anda basılabilir.<br>
+        • <b>1. Tur – Kavram Avı:</b> Çoktan seçmeli. Doğru: <b>100 puan + hız bonusu (en fazla 50)</b>.<br>
+        • <b>2. Tur – Şimşek D/Y:</b> 10 saniye! Doğru/Yanlış. Yanlış cevap <b>−25</b>.<br>
+        • <b>3. Tur – Göz Kararı:</b> Görseli incele, tasarım elemanını ya da ilkesini bul.<br>
+        • Eşitlikte <b>⚡ Altın Soru</b>: Doğru bilen en hızlı oyuncu kazanır.<br>
+        • Her sorudan sonra <b>açıklama</b> çıkar. Öğretmen <b>Devam</b> (ya da Boşluk tuşu) ile ilerletir.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TURNUVA AĞACI -->
+<section id="bracket" class="screen">
+  <div class="bhead">
+    <h2>🏆 Turnuva Tablosu <span id="bSube" style="color:#ffc23d"></span></h2>
+    <span class="pill" id="bInfo"></span>
+    <div class="sp"></div>
+    <button class="btn ghost sm" id="fsBtn2">⛶ Tam Ekran</button>
+    <button class="btn ghost sm" id="cardsBtn2">📚 Kavram Kartları</button>
+    <button class="btn ghost sm" id="resetBtn">🔄 Yeni Turnuva</button>
+    <button class="btn g" id="nextMatchBtn">▶ Sıradaki Maçı Başlat</button>
+  </div>
+  <div class="cols" id="cols"></div>
+</section>
+
+<!-- OYUN -->
+<section id="game" class="screen">
+  <div class="gh">
+    <span class="tag" id="gRound">1. Tur</span>
+    <span class="tag" id="gStage">Kavram Avı</span>
+    <span class="tag" id="gNum">Soru 1/11</span>
+    <div class="sp"></div>
+    <button class="btn ghost sm" id="pauseBtn">⏸ Duraklat</button>
+    <button class="btn ghost sm" id="skipBtn">⏭ Cevabı Göster</button>
+    <button class="btn ghost sm" id="fsBtn">⛶</button>
+    <button class="btn ghost sm" id="quitBtn">✖</button>
+    <div class="timer" id="timer"><span id="tNum">20</span></div>
+  </div>
+  <div class="stage">
+    <div class="qcat" id="qCat"></div>
+    <div class="qsvg" id="qSvg" style="display:none"></div>
+    <div class="qtext" id="qText"></div>
+    <div class="opts" id="opts"></div>
+    <div class="exp" id="exp"><div class="t" id="expT"></div><button class="btn g" id="contBtn">Devam ▶</button></div>
+  </div>
+  <div class="panels" id="panels"></div>
+</section>
+
+<!-- ŞAMPİYON -->
+<section id="champion" class="screen" style="align-items:center;justify-content:center;text-align:center;gap:2vh">
+  <div class="trophy">🏆</div>
+  <div class="baloo" style="font-size:clamp(22px,3vw,44px);opacity:.9" id="champTitle">SINIF ŞAMPİYONU</div>
+  <div class="champ" id="champName"></div>
+  <div class="info" id="champInfo" style="font-size:clamp(16px,1.6vw,24px)"></div>
+  <div class="row" style="justify-content:center">
+    <button class="btn" id="showBracketBtn">📊 Turnuva Tablosu</button>
+    <button class="btn g" id="newTourBtn">🔄 Yeni Turnuva</button>
+  </div>
+</section>
+
+<div class="ov" id="ov"><div class="card" id="ovCard"></div></div>
+<canvas id="confetti"></canvas>
+
+<script>
+/* ===================== SORU BANKASI ===================== */
+// Çoktan seçmeli: [soru, [DOĞRU, yanlış, yanlış, yanlış], açıklama, kategori]
+const MC = [
+["İnsanların ihtiyaçlarını karşılamak ve problemlerini çözmek için bilgiyi kullanarak araç, gereç ve yöntem geliştirmesine ne denir?",["Teknoloji","Bilim","Keşif","Endüstri"],"Teknoloji, bilgiyi kullanarak ihtiyaçlara ve problemlere çözüm üreten araç, gereç ve yöntemlerin tümüdür.","Teknoloji"],
+["Evreni ve olayları gözlem ve deneyle sistemli biçimde inceleyerek elde edilen, kanıtlanabilir bilgiler bütününe ne denir?",["Bilim","Teknoloji","Tasarım","İnovasyon"],"Bilim; gözlem, deney ve araştırma ile elde edilen sistemli ve kanıtlanabilir bilgilerdir.","Bilim"],
+["Bir ihtiyaç veya probleme yönelik yaratıcı çözümün zihinde planlanıp çizim ya da modelle ifade edilmesine ne denir?",["Tasarım","Keşif","Endüstri","Bilim"],"Tasarım, bir ihtiyaca yönelik çözümün zihinde planlanıp çizim, eskiz veya modelle somutlaştırılmasıdır.","Tasarım"],
+["Var olan ancak daha önce bilinmeyen bir şeyin ortaya çıkarılmasına ne denir?",["Keşif","İcat","İnovasyon","Tasarım"],"Keşif, zaten var olan ama bilinmeyen bir şeyi bulmaktır. Örnek: yeni bir gezegenin, bir kıtanın ya da penisilinin bulunması.","Keşif"],
+["Aşağıdakilerden hangisi bir KEŞİFTİR?",["Penisilinin bulunması","Ampulün üretilmesi","Telefonun yapılması","Matbaanın yapılması"],"Penisilin doğada bir küf mantarında zaten vardı; bilim insanları onu keşfetti. Diğerleri insan yapımı icatlardır.","Keşif"],
+["Daha önce hiç var olmayan bir ürünün ilk kez ortaya konmasına ne denir?",["İcat (buluş)","Keşif","Bilim","Endüstri"],"İcat, daha önce var olmayan bir şeyi ilk kez üretmektir. Keşifte ise var olan bir şey bulunur.","Keşif"],
+["Aşağıdakilerden hangisi bir İCATTIR?",["Matbaa","Amerika kıtası","Yer çekimi","Yeni bir yıldız"],"Matbaa insan tarafından ilk kez yapılmış bir araçtır. Kıta, yer çekimi ve yıldız zaten vardı; bunlar keşiftir.","Keşif"],
+["Var olan bir ürün, hizmet ya da yöntemin yenilenerek topluma ve ekonomiye değer katacak şekilde geliştirilmesine ne denir?",["İnovasyon","Keşif","Gözlem","Hammadde"],"İnovasyon (yenilik), var olanı geliştirerek ya da yeni bir fikri faydalı bir ürüne/hizmete dönüştürerek değer yaratmaktır.","İnovasyon"],
+["Tuşlu telefonların dokunmatik akıllı telefonlara dönüşmesi hangi kavrama örnektir?",["İnovasyon","Keşif","Bilim","Hammadde"],"Var olan telefon geliştirilip yeni özellikler kazandırılmıştır. Bu bir inovasyondur.","İnovasyon"],
+["Bavullara tekerlek eklenerek taşımanın kolaylaştırılması hangi kavrama örnektir?",["İnovasyon","Keşif","Doğal olay","Bilimsel yasa"],"Var olan bir ürün daha kullanışlı hâle getirilmiştir. Bu bir inovasyon örneğidir.","İnovasyon"],
+["Hammaddelerin makineler kullanılarak işlenip büyük ölçekte ürüne dönüştürüldüğü üretim alanına ne denir?",["Endüstri (sanayi)","Tarım","Keşif","Bilim"],"Endüstri (sanayi), hammaddeyi makinelerle işleyerek çok sayıda ürün üreten faaliyetlerin bütünüdür.","Endüstri"],
+["Buhar makinesinin üretimde kullanılmaya başlanması hangi endüstri dönemini başlatmıştır?",["Endüstri 1.0","Endüstri 2.0","Endüstri 3.0","Endüstri 4.0"],"Endüstri 1.0: Buhar gücü ve mekanik üretim (18. yüzyıl sonları).","Endüstri"],
+["Elektriğin kullanılması ve seri üretim bantlarının kurulması hangi endüstri dönemine aittir?",["Endüstri 2.0","Endüstri 1.0","Endüstri 3.0","Endüstri 4.0"],"Endüstri 2.0: Elektrik enerjisi ve montaj hattıyla seri (kitlesel) üretim.","Endüstri"],
+["Bilgisayarların ve programlanabilir makinelerin (otomasyon) üretime girmesi hangi dönemdir?",["Endüstri 3.0","Endüstri 1.0","Endüstri 2.0","Endüstri 4.0"],"Endüstri 3.0: Elektronik, bilgisayar ve otomasyon ile üretim.","Endüstri"],
+["Nesnelerin interneti, yapay zekâ ve akıllı fabrikalar hangi endüstri döneminin özelliğidir?",["Endüstri 4.0","Endüstri 1.0","Endüstri 2.0","Endüstri 3.0"],"Endüstri 4.0: Makinelerin internet üzerinden birbiriyle haberleştiği akıllı üretim dönemi.","Endüstri"],
+["Aşağıdakilerden hangisi AĞIR endüstri kollarından biridir?",["Demir-çelik","Gıda","Tekstil","Kırtasiye"],"Ağır endüstri: büyük makine ve yüksek enerji gerektirir (demir-çelik, gemi, otomotiv). Gıda ve tekstil hafif endüstridir.","Endüstri çeşitleri"],
+["Aşağıdakilerden hangisi HAFİF endüstri kollarından biridir?",["Hazır giyim (tekstil)","Gemi inşa","Demir-çelik","Petrokimya"],"Hafif endüstri; daha az enerji ve sermaye ile tüketiciye yönelik ürünler üretir: gıda, tekstil, hazır giyim gibi.","Endüstri çeşitleri"],
+["Otomobil üretimi hangi endüstri koluna girer?",["Otomotiv endüstrisi","Gıda endüstrisi","Tekstil endüstrisi","Orman ürünleri endüstrisi"],"Otomobil, otobüs, kamyon gibi taşıtların üretimi otomotiv endüstrisidir.","Endüstri çeşitleri"],
+["Süt, peynir, konserve ve makarna üretimi hangi endüstri koluna girer?",["Gıda endüstrisi","Otomotiv endüstrisi","Demir-çelik endüstrisi","Elektronik endüstrisi"],"Tarım ve hayvancılık ürünlerini işleyerek yiyecek üreten sanayiye gıda endüstrisi denir.","Endüstri çeşitleri"],
+["Bilim ile teknoloji arasındaki ilişki için hangisi doğrudur?",["Teknoloji, bilimsel bilgiyi uygulamaya dönüştürür","Bilim ve teknoloji birbirinden tamamen bağımsızdır","Teknoloji yalnızca bilgisayarlardan oluşur","Bilim sadece okulda yapılır"],"Bilim bilgiyi üretir, teknoloji bu bilgiyi kullanarak ürün ve çözüm geliştirir. İkisi birbirini besler.","Bilim"],
+["Aşağıdakilerden hangisi teknolojik bir ürün DEĞİLDİR?",["Ağaç yaprağı","Kalem","Makas","Tekerlek"],"Kalem, makas ve tekerlek insan yapımı teknolojik ürünlerdir. Ağaç yaprağı doğaldır.","Teknoloji"],
+["Tasarım sürecinin ilk adımı hangisidir?",["Problemi / ihtiyacı belirlemek","Ürünü satmak","Prototipi test etmek","Ürünü paketlemek"],"Tasarım süreci ihtiyacın ya da problemin tanımlanmasıyla başlar. Sonra araştırma, fikir, çizim, model ve test gelir.","Tasarım"],
+["Bir tasarımın denenmek üzere üretilen ilk örnek modeline ne denir?",["Prototip","Patent","Logo","Hammadde"],"Prototip, ürün seri üretime geçmeden önce yapılan ve test edilen ilk örnektir.","Tasarım"],
+["Aşağıdakilerden hangisi teknolojinin OLUMSUZ etkilerinden biridir?",["Elektronik atıkların çevreyi kirletmesi","İletişimin hızlanması","Tedavi yöntemlerinin gelişmesi","Ulaşımın kolaylaşması"],"Teknoloji hayatı kolaylaştırır ama bilinçsiz kullanımı e-atık, çevre kirliliği gibi sorunlara yol açabilir.","Teknoloji"],
+["Hangisi fabrikada SERİ ÜRETİMLE yapılan bir ürüne örnektir?",["Konserve kutusu","El örgüsü kazak","Bahçede yetişen domates","El yapımı çömlek"],"Seri üretimde aynı ürün makinelerle, standart şekilde ve çok sayıda üretilir.","Endüstri"],
+["Endüstride işlenerek ürüne dönüştürülen işlenmemiş maddelere ne denir?",["Hammadde","Mamul madde","Prototip","Patent"],"Hammadde, henüz işlenmemiş maddedir (pamuk, demir cevheri gibi). İşlenince mamul madde (ürün) olur.","Endüstri"],
+["'Teknoloji' kelimesi Yunanca hangi iki sözcükten gelir?",["Tekhne (sanat, zanaat) + Logos (bilgi)","Tele (uzak) + Fon (ses)","Bio (canlı) + Logos (bilgi)","Mekan (yer) + İk (bilim)"],"Teknoloji; 'tekhne' (sanat, beceri) ve 'logos' (bilgi, bilim) sözcüklerinden oluşur.","Teknoloji"],
+["Bir bilim insanının Mars'ta eski su izlerini bulması hangi kavrama örnektir?",["Keşif","İcat","İnovasyon","Endüstri"],"Mars'taki su izleri zaten vardı; bilim insanı onları buldu. Bu bir keşiftir.","Keşif"],
+["İki noktanın birleşmesinden ya da bir noktanın hareketinden oluşan tasarım elemanı hangisidir?",["Çizgi","Doku","Renk","Mekân"],"Çizgi, hareket eden bir noktanın bıraktığı izdir.","Tasarım elemanları"],
+["Tasarımın en küçük ve en temel elemanı hangisidir?",["Nokta","Çizgi","Şekil","Biçim"],"Nokta, tasarımın en küçük elemanıdır. Noktalar birleşerek çizgiyi oluşturur.","Tasarım elemanları"],
+["Çizgilerin birleşmesiyle oluşan, uzunluğu ve genişliği olan İKİ boyutlu kapalı alanlara ne denir?",["Şekil","Biçim (form)","Doku","Mekân"],"Şekil iki boyutludur (kare, daire, üçgen). Üç boyutlu olanlara biçim (form) denir.","Tasarım elemanları"],
+["Uzunluk, genişlik ve derinliği olan ÜÇ boyutlu yapılara ne denir?",["Biçim (form)","Şekil","Çizgi","Nokta"],"Biçim (form) üç boyutludur: küp, küre, silindir, piramit gibi.","Tasarım elemanları"],
+["Bir yüzeyin bakarak ya da dokunarak algılanan pürüzlü, pürüzsüz, yumuşak, sert yapısına ne denir?",["Doku","Renk","Ritim","Oran"],"Doku, yüzeyin karakteridir. Dokunsal (gerçek) veya görsel olabilir.","Tasarım elemanları"],
+["Dokunulduğunda hissedilmeyen, yalnızca gözle algılanan dokuya ne denir?",["Görsel doku","Dokunsal doku","Gerçek doku","Sert doku"],"Bir fotoğraftaki ağaç kabuğu dokusu görsel dokudur. Elinizle dokunduğunuz gerçek ağaç kabuğu dokunsal dokudur.","Tasarım elemanları"],
+["Aşağıdakilerden hangisi ANA renklerdir?",["Kırmızı, sarı, mavi","Turuncu, yeşil, mor","Siyah, beyaz, gri","Pembe, kahverengi, lacivert"],"Ana renkler başka renklerin karışımıyla elde edilemez: kırmızı, sarı, mavi.","Renk"],
+["Sarı ile mavi karıştırıldığında hangi renk elde edilir?",["Yeşil","Turuncu","Mor","Kahverengi"],"Sarı + mavi = yeşil. Yeşil bir ara renktir.","Renk"],
+["Kırmızı ile sarı karıştırıldığında hangi renk elde edilir?",["Turuncu","Yeşil","Mor","Pembe"],"Kırmızı + sarı = turuncu.","Renk"],
+["Kırmızı ile mavi karıştırıldığında hangi renk elde edilir?",["Mor","Yeşil","Turuncu","Gri"],"Kırmızı + mavi = mor.","Renk"],
+["İki ana rengin karışımından elde edilen turuncu, yeşil ve mor renklere ne denir?",["Ara renkler","Ana renkler","Sıcak renkler","Nötr renkler"],"Ara (ikincil) renkler, iki ana rengin karışımıyla oluşur.","Renk"],
+["Hangisi SICAK renkler grubudur?",["Kırmızı, turuncu, sarı","Mavi, yeşil, mor","Siyah, gri, beyaz","Mavi, lacivert, turkuaz"],"Sıcak renkler ateşi ve güneşi hatırlatır; enerji ve canlılık verir.","Renk"],
+["Hangisi SOĞUK renkler grubudur?",["Mavi, yeşil, mor","Kırmızı, turuncu, sarı","Sarı, turuncu, pembe","Kırmızı, bordo, turuncu"],"Soğuk renkler suyu, gökyüzünü, buzu hatırlatır; sakinlik verir.","Renk"],
+["Renk çemberinde birbirinin tam karşısında bulunan renklere ne denir?",["Zıt (tamamlayıcı) renkler","Ana renkler","Ara renkler","Sıcak renkler"],"Zıt renkler yan yana kullanıldığında birbirini daha canlı gösterir: kırmızı-yeşil, mavi-turuncu, sarı-mor.","Renk"],
+["Nesnelerin kapladığı alan ile çevresinde ve arasında kalan boşluğa ne denir?",["Mekân (boşluk)","Doku","Ritim","Renk"],"Mekân, nesnelerin kapladığı (pozitif) ve çevresinde kalan boş (negatif) alandır.","Tasarım elemanları"],
+["YATAY çizgiler insanda genellikle hangi duyguyu uyandırır?",["Sakinlik, durgunluk","Hareket, hız","Güç, yükseklik","Karmaşa, telaş"],"Yatay çizgi ufuk çizgisi ve uzanmış bir insan gibi dinlenmeyi ve sakinliği çağrıştırır.","Çizgi"],
+["DİKEY çizgiler insanda genellikle hangi duyguyu uyandırır?",["Güç, yükseklik, ciddiyet","Sakinlik, dinlenme","Hareket, hız","Yumuşaklık, akıcılık"],"Dikey çizgi ayakta duran insan, ağaç ve kuleler gibi güç ve yükselmeyi anlatır.","Çizgi"],
+["EĞİK (diyagonal) çizgiler insanda genellikle hangi duyguyu uyandırır?",["Hareket, dinamizm","Sakinlik","Güç, ciddiyet","Durgunluk"],"Eğik çizgiler düşen ya da koşan bir şey gibi hareket ve hız hissi verir.","Çizgi"],
+["Görsel öğelerin düzenli aralıklarla tekrarlanmasıyla oluşan tasarım ilkesi hangisidir?",["Ritim","Denge","Oran-orantı","Bütünlük"],"Ritim; renk, şekil ya da çizgilerin düzenli tekrarıyla oluşan görsel harekettir.","Tasarım ilkeleri"],
+["Bir tasarımdaki görsel ağırlıkların eşit ve dengeli dağıtılmasıyla oluşan ilke hangisidir?",["Denge","Ritim","Doku","Renk"],"Denge, öğelerin görsel ağırlıklarının uyumlu dağıtılmasıdır: simetrik, asimetrik ya da merkezî olabilir.","Tasarım ilkeleri"],
+["Bir eksenin iki yanındaki öğelerin ayna görüntüsü gibi aynı olduğu denge türü hangisidir?",["Simetrik denge","Asimetrik denge","Merkezî denge","Ritmik denge"],"Simetrik dengede eksenin iki tarafı birbirinin ayna görüntüsüdür (kelebek, insan yüzü).","Tasarım ilkeleri"],
+["Farklı öğelerin eksenin iki yanına farklı yerleştirildiği ama görsel ağırlıkça dengelendiği denge türü hangisidir?",["Asimetrik denge","Simetrik denge","Merkezî denge","Bütünlük"],"Asimetrik dengede taraflar aynı değildir ama görsel ağırlıkları eşittir: büyük bir öğe birkaç küçük öğeyle dengelenir.","Tasarım ilkeleri"],
+["Öğelerin bir merkez etrafında dairesel olarak dağıldığı denge türü hangisidir?",["Merkezî (ışınsal) denge","Simetrik denge","Asimetrik denge","Doğrusal denge"],"Merkezî dengede öğeler bir merkezden dışa doğru yayılır: papatya, kar tanesi, bisiklet tekerleği.","Tasarım ilkeleri"],
+["Bir tasarımdaki parçaların birbirleriyle ve bütünle olan büyüklük ilişkisine ne denir?",["Oran-orantı","Ritim","Doku","Renk"],"Oran-orantı, parçaların birbirine ve bütüne göre uygun büyüklükte olmasıdır.","Tasarım ilkeleri"],
+["Tasarımdaki tüm parçaların birbiriyle uyum içinde tek bir bütün gibi görünmesine ne denir?",["Bütünlük (birlik)","Zıtlık","Doku","Hareket"],"Bütünlük, öğelerin birbirini tamamlayarak uyumlu, tek parça bir etki oluşturmasıdır.","Tasarım ilkeleri"],
+["Doğada ve sanatta estetik kabul edilen, yaklaşık 1,618 olan orana ne denir?",["Altın oran","Pi sayısı","Simetri","Ritim"],"Altın oran ≈ 1,618'dir; ayçiçeği, deniz kabukları ve birçok mimari yapıda görülür.","Tasarım ilkeleri"],
+["Kelebeğin kanatları hangi denge türüne örnektir?",["Simetrik denge","Asimetrik denge","Merkezî denge","Dengesizlik"],"Kelebeğin iki kanadı ortadaki eksene göre ayna görüntüsü gibidir.","Tasarım ilkeleri"],
+["Kar tanesi ve papatya çiçeği hangi denge türüne örnektir?",["Merkezî (ışınsal) denge","Asimetrik denge","Simetrik olmayan denge","Ritmik denge"],"Parçaları bir merkezden dışarı doğru eşit dağıldığı için merkezî dengeye örnektir.","Tasarım ilkeleri"],
+["Bir çizimde evin kapısının evin kendisinden büyük çizilmesi hangi tasarım ilkesine aykırıdır?",["Oran-orantı","Ritim","Renk","Doku"],"Kapı ile ev arasındaki büyüklük ilişkisi bozulmuştur. Bu, oran-orantı ilkesine aykırıdır.","Tasarım ilkeleri"],
+["Bir binanın cephesindeki aynı pencerelerin düzenli aralıklarla tekrarlanması hangi ilkeye örnektir?",["Ritim","Asimetrik denge","Zıtlık","Mekân"],"Aynı öğenin düzenli tekrarı ritim oluşturur.","Tasarım ilkeleri"],
+["Aşağıdakilerden hangisi bir tasarım ELEMANIDIR?",["Renk","Denge","Ritim","Bütünlük"],"Tasarım elemanları: nokta, çizgi, şekil, biçim, renk, doku, mekân. Denge, ritim ve bütünlük ise ilkedir.","Eleman mı ilke mi?"],
+["Aşağıdakilerden hangisi bir tasarım İLKESİDİR?",["Denge","Çizgi","Doku","Renk"],"Tasarım ilkeleri, elemanların nasıl düzenleneceğini anlatır: ritim, denge, oran-orantı, bütünlük, vurgu.","Eleman mı ilke mi?"],
+];
+
+// Doğru / Yanlış: [ifade, doğru mu?, açıklama]
+const TF = [
+["Teknoloji yalnızca bilgisayar, telefon gibi elektronik cihazlardan oluşur.",false,"Kalem, makas, tekerlek gibi basit araçlar da teknolojik üründür."],
+["Keşif, var olan ama bilinmeyen bir şeyin bulunmasıdır.",true,"Örnek: yeni bir gezegenin ya da penisilinin bulunması."],
+["İcat ile keşif aynı anlama gelir.",false,"İcatta var olmayan bir şey üretilir, keşifte var olan bir şey bulunur."],
+["İnovasyon, bir ürünü geliştirerek daha kullanışlı hâle getirmek ve değer yaratmaktır.",true,"İnovasyon = yenilik + fayda."],
+["Bilimsel bilgiler hiçbir zaman değişmez.",false,"Bilimsel bilgiler yeni kanıtlarla değişebilir ve gelişebilir."],
+["Endüstri 4.0'ın temelinde nesnelerin interneti ve yapay zekâ vardır.",true,"Endüstri 4.0 akıllı fabrikalar dönemidir."],
+["Buhar makinesi Endüstri 3.0'ın simgesidir.",false,"Buhar makinesi Endüstri 1.0'ın simgesidir. 3.0 bilgisayar ve otomasyondur."],
+["Demir-çelik üretimi hafif endüstri kollarındandır.",false,"Demir-çelik ağır endüstridir."],
+["Gıda ve tekstil hafif endüstri kollarına örnektir.",true,"Hafif endüstri tüketiciye yönelik ürünler üretir."],
+["Tasarım süreci problemi ya da ihtiyacı belirlemekle başlar.",true,"Önce problem tanımlanır, sonra çözüm aranır."],
+["Prototip, bir ürünün satışa çıkan son hâlidir.",false,"Prototip, test için yapılan ilk örnek modeldir."],
+["Teknolojinin çevreye zararlı etkileri de olabilir.",true,"Örneğin elektronik atıklar ve hava kirliliği."],
+["Tekerlek ve ateşin kullanılması da teknolojik gelişmelerdir.",true,"Teknoloji, insanlık tarihi kadar eskidir."],
+["Bilim 'neden?' sorusuna, teknoloji ise 'nasıl yaparım?' sorusuna cevap arar.",true,"Bilim anlamaya, teknoloji uygulamaya odaklanır."],
+["Penisilinin bulunması bir icattır.",false,"Penisilin doğada zaten vardı. Bu bir keşiftir."],
+["Telefonun ilk kez yapılması bir icattır.",true,"Daha önce var olmayan bir araç üretilmiştir."],
+["Endüstri, hammaddenin işlenerek ürüne dönüştürüldüğü üretim faaliyetlerinin bütünüdür.",true,"Endüstriye sanayi de denir."],
+["Nokta, tasarımın en küçük elemanıdır.",true,"Noktalar birleşerek çizgiyi oluşturur."],
+["Şekil üç boyutludur.",false,"Şekil iki boyutludur. Üç boyutlu olana biçim (form) denir."],
+["Küp, küre ve silindir birer biçimdir (formdur).",true,"Uzunluk, genişlik ve derinlikleri vardır."],
+["Kırmızı, sarı ve mavi ara renklerdir.",false,"Kırmızı, sarı ve mavi ANA renklerdir."],
+["Yeşil renk, sarı ile mavinin karışımından oluşur.",true,"Sarı + mavi = yeşil."],
+["Mavi ve yeşil sıcak renklerdir.",false,"Mavi ve yeşil soğuk renklerdir."],
+["Dokunsal doku elle hissedilebilir.",true,"Zımpara kâğıdı, ağaç kabuğu gibi."],
+["Yatay çizgiler hareket ve hız duygusu verir.",false,"Yatay çizgi sakinlik verir. Hareket hissi eğik çizgilerle oluşur."],
+["Simetrik dengede eksenin iki tarafı ayna görüntüsü gibidir.",true,"Kelebek kanatları gibi."],
+["Asimetrik dengede eksenin iki tarafı birebir aynıdır.",false,"Asimetride taraflar farklıdır ama görsel ağırlıkları dengelidir."],
+["Ritim, öğelerin düzenli tekrarıyla oluşur.",true,"Tekrar eden pencereler, desenler ritim oluşturur."],
+["Oran-orantı, parçaların birbirine ve bütüne göre büyüklük ilişkisidir.",true,"Örneğin insan çiziminde baş ile vücudun uyumu."],
+["Bütünlük, tasarımdaki öğelerin birbirinden kopuk ve uyumsuz olmasıdır.",false,"Bütünlük, öğelerin uyum içinde tek bir bütün oluşturmasıdır."],
+["Mekân, nesnelerin içinde ve çevresinde kalan boşluktur.",true,"Pozitif ve negatif alan olarak düşünülür."],
+["Renk, doku ve çizgi birer tasarım ilkesidir.",false,"Bunlar tasarım ELEMANIDIR. Denge, ritim gibi kavramlar ilkedir."],
+["Denge, ritim ve bütünlük tasarım ilkeleridir.",true,"İlkeler, elemanların nasıl düzenleneceğini belirler."],
+["Altın oran yaklaşık 1,618'dir.",true,"Doğada ve mimaride sıkça görülür."],
+["Turuncu ile mavi, renk çemberinde zıt (tamamlayıcı) renklerdir.",true,"Diğer zıt çiftler: kırmızı-yeşil, sarı-mor."],
+["Kar tanesi merkezî (ışınsal) dengeye örnektir.",true,"Kolları bir merkezden dışarı doğru eşit yayılır."],
+];
+
+/* ---------- GÖRSEL SORULAR (SVG) ---------- */
+const S=(inner,h=200)=>`<svg viewBox="0 0 400 ${h}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+const AX=`<line x1="200" y1="10" x2="200" y2="190" stroke="#888" stroke-width="3" stroke-dasharray="8 7"/>`;
+const svgSym=S(AX+`<circle cx="120" cy="65" r="32" fill="#e63946"/><circle cx="280" cy="65" r="32" fill="#e63946"/>
+<polygon points="85,175 155,175 120,115" fill="#1d7bd8"/><polygon points="245,175 315,175 280,115" fill="#1d7bd8"/>
+<rect x="160" y="100" width="24" height="24" fill="#f4a20c"/><rect x="216" y="100" width="24" height="24" fill="#f4a20c"/>`);
+const svgAsym=S(`<line x1="30" y1="150" x2="370" y2="150" stroke="#555" stroke-width="6"/><polygon points="200,152 178,195 222,195" fill="#555"/>
+<rect x="60" y="55" width="90" height="93" rx="6" fill="#e63946"/>
+<circle cx="250" cy="130" r="18" fill="#1d7bd8"/><circle cx="292" cy="130" r="18" fill="#1d7bd8"/><circle cx="334" cy="130" r="18" fill="#1d7bd8"/><circle cx="271" cy="96" r="18" fill="#2a9d55"/><circle cx="313" cy="96" r="18" fill="#2a9d55"/>`);
+const svgRad=S((()=>{let s='';for(let i=0;i<12;i++)s+=`<ellipse cx="200" cy="45" rx="13" ry="34" fill="${i%2?'#f4a20c':'#e63946'}" transform="rotate(${i*30} 200 100)"/>`;return s+`<circle cx="200" cy="100" r="24" fill="#ffd43b" stroke="#c98a00" stroke-width="3"/>`})());
+const svgRhythm=S((()=>{let s='';for(let i=0;i<8;i++){const x=32+i*48;s+=i%2?`<rect x="${x-16}" y="44" width="32" height="32" fill="#1d7bd8"/>`:`<circle cx="${x}" cy="60" r="17" fill="#e63946"/>`;s+=i%2?`<circle cx="${x}" cy="140" r="17" fill="#e63946"/>`:`<rect x="${x-16}" y="124" width="32" height="32" fill="#1d7bd8"/>`;}return s})());
+const svgEmph=S((()=>{let s='';for(let r=0;r<3;r++)for(let c=0;c<7;c++){const x=50+c*50,y=45+r*55;s+=(r===1&&c===4)?`<circle cx="${x}" cy="${y}" r="24" fill="#e63946"/>`:`<circle cx="${x}" cy="${y}" r="16" fill="#adb5bd"/>`;}return s})());
+const svgProp=S(`<circle cx="200" cy="78" r="66" fill="#ffd6a5" stroke="#333" stroke-width="4"/><circle cx="178" cy="68" r="7"/><circle cx="222" cy="68" r="7"/><path d="M175 105 Q200 122 225 105" stroke="#333" stroke-width="4" fill="none"/>
+<line x1="200" y1="144" x2="200" y2="172" stroke="#333" stroke-width="5"/><line x1="200" y1="154" x2="186" y2="162" stroke="#333" stroke-width="5"/><line x1="200" y1="154" x2="214" y2="162" stroke="#333" stroke-width="5"/>
+<line x1="200" y1="172" x2="192" y2="190" stroke="#333" stroke-width="5"/><line x1="200" y1="172" x2="208" y2="190" stroke="#333" stroke-width="5"/>`);
+const svgHor=S([30,60,90,120,150,175].map(y=>`<line x1="30" y1="${y}" x2="370" y2="${y}" stroke="#1d7bd8" stroke-width="7" stroke-linecap="round"/>`).join(''));
+const svgVer=S([50,95,140,185,230,275,320,355].map(x=>`<line x1="${x}" y1="15" x2="${x}" y2="185" stroke="#7b2cbf" stroke-width="8" stroke-linecap="round"/>`).join(''));
+const svgDia=S([-60,-10,40,90,140,190,240,290].map(x=>`<line x1="${x}" y1="185" x2="${x+130}" y2="15" stroke="#f08c00" stroke-width="8" stroke-linecap="round"/>`).join(''));
+const svgWave=S([45,100,155].map(y=>`<path d="M10 ${y} Q 60 ${y-35} 110 ${y} T 210 ${y} T 310 ${y} T 410 ${y}" stroke="#2a9d55" stroke-width="8" fill="none" stroke-linecap="round"/>`).join(''));
+const svgShape=S(`<rect x="30" y="55" width="90" height="90" fill="#e63946"/><circle cx="200" cy="100" r="47" fill="#1d7bd8"/><polygon points="285,145 375,145 330,55" fill="#2a9d55"/>`);
+const svgForm=S(`<defs><radialGradient id="sg" cx="35%" cy="35%"><stop offset="0" stop-color="#9fd0ff"/><stop offset="1" stop-color="#0b4a8f"/></radialGradient></defs>
+<polygon points="40,80 85,58 130,80 85,102" fill="#ff8a8a"/><polygon points="40,80 85,102 85,162 40,140" fill="#e63946"/><polygon points="130,80 85,102 85,162 130,140" fill="#a4161a"/>
+<circle cx="200" cy="105" r="50" fill="url(#sg)"/>
+<rect x="290" y="62" width="70" height="90" fill="#2a9d55"/><ellipse cx="325" cy="152" rx="35" ry="12" fill="#1b6e3c"/><ellipse cx="325" cy="62" rx="35" ry="12" fill="#7ee2a8"/>`);
+const svgTex=S(`<defs><pattern id="p1" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="3" fill="#6c4b2a"/></pattern>
+<pattern id="p2" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 0L12 12M12 0L0 12" stroke="#333" stroke-width="2"/></pattern>
+<pattern id="p3" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#c0573e"/><path d="M0 0H40M0 10H40M20 0V10M0 10V20M40 10V20" stroke="#f1e3d3" stroke-width="2"/></pattern></defs>
+<rect x="20" y="40" width="110" height="120" rx="10" fill="#f3d9b1"/><rect x="20" y="40" width="110" height="120" rx="10" fill="url(#p1)"/>
+<rect x="145" y="40" width="110" height="120" rx="10" fill="#eee"/><rect x="145" y="40" width="110" height="120" rx="10" fill="url(#p2)"/>
+<rect x="270" y="40" width="110" height="120" rx="10" fill="url(#p3)"/>`);
+const sw=cs=>S(cs.map((c,i)=>`<rect x="${25+i*125}" y="35" width="100" height="130" rx="18" fill="${c}"/>`).join(''));
+const svgPair=S(`<circle cx="110" cy="100" r="70" fill="#1d7bd8"/><circle cx="290" cy="100" r="70" fill="#f08c00"/><path d="M190 100 H210" stroke="#333" stroke-width="6"/><path d="M182 100 l12 -10 v20z M218 100 l-12 -10 v20z" fill="#333"/>`);
+const svgSpace=S(`<defs><pattern id="hp" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="10" stroke="#f08c00" stroke-width="4"/></pattern></defs>
+<rect x="20" y="30" width="360" height="140" fill="url(#hp)" opacity=".55"/>
+<rect x="45" y="55" width="80" height="90" fill="#1d7bd8"/><circle cx="200" cy="100" r="45" fill="#e63946"/><rect x="275" y="55" width="80" height="90" fill="#2a9d55"/>
+<text x="160" y="40" font-size="26" font-weight="bold" fill="#333">?</text><text x="245" y="185" font-size="26" font-weight="bold" fill="#333">?</text>`);
+const svgDots=S((()=>{let s='';for(let i=0;i<46;i++){const a=i*0.55,r=6+i*3.6;s+=`<circle cx="${200+Math.cos(a)*r*1.1}" cy="${100+Math.sin(a)*r*0.55}" r="${2+i*0.13}" fill="#7b2cbf"/>`;}return s})());
+const emo=(t)=>S(`<text x="200" y="128" font-size="86" text-anchor="middle">${t}</text>`);
+
+// Görsel: [svg, soru, [DOĞRU, ...], açıklama, kategori]
+const VIS = [
+[svgSym,"Bu düzenlemede hangi denge türü kullanılmıştır?",["Simetrik denge","Asimetrik denge","Merkezî denge","Ritim"],"Kesik çizginin iki yanı birbirinin ayna görüntüsüdür: simetrik denge.","Denge"],
+[svgAsym,"Bir büyük kare, birkaç küçük daireyle dengelenmiş. Bu hangi denge türüdür?",["Asimetrik denge","Simetrik denge","Merkezî denge","Bütünlük"],"İki taraf aynı değil ama görsel ağırlıkları eşit: asimetrik denge.","Denge"],
+[svgRad,"Öğeler bir merkezin etrafına yerleştirilmiş. Bu hangi denge türüdür?",["Merkezî (ışınsal) denge","Simetrik denge","Asimetrik denge","Oran-orantı"],"Öğeler merkezden dışarı doğru eşit yayılıyor: merkezî denge.","Denge"],
+[svgRhythm,"Şekillerin düzenli aralıklarla tekrar etmesi hangi tasarım ilkesini oluşturur?",["Ritim","Asimetrik denge","Oran-orantı","Vurgu"],"Daire ve kareler düzenli aralıklarla tekrar ediyor: ritim.","Ritim"],
+[svgEmph,"Gri dairelerin arasındaki tek kırmızı daire gözü hemen kendine çekiyor. Burada hangi ilke kullanılmıştır?",["Vurgu (zıtlık)","Asimetrik denge","Oran-orantı","Doku"],"Farklı renk ve büyüklükteki öğe dikkati çeker: vurgu (zıtlık).","Vurgu"],
+[svgProp,"Bu insan çiziminde hangi tasarım ilkesine UYULMAMIŞTIR?",["Oran-orantı","Ritim","Renk","Doku"],"Baş vücuda göre çok büyük çizilmiş; parçalar arasındaki büyüklük ilişkisi bozuk.","Oran-orantı"],
+[svgHor,"Bu çizgiler izleyicide en çok hangi duyguyu uyandırır?",["Sakinlik, durgunluk","Hareket, hız","Güç, yükseklik","Karmaşa"],"Yatay çizgiler ufku ve dinlenmeyi çağrıştırır.","Çizgi"],
+[svgVer,"Bu çizgiler izleyicide en çok hangi duyguyu uyandırır?",["Güç, yükseklik","Sakinlik, dinlenme","Yumuşaklık, akıcılık","Hareket, hız"],"Dikey çizgiler kuleler ve ağaçlar gibi güç ve yükselmeyi anlatır.","Çizgi"],
+[svgDia,"Bu çizgiler izleyicide en çok hangi duyguyu uyandırır?",["Hareket, hız (dinamizm)","Sakinlik","Durgunluk","Ciddiyet"],"Eğik (diyagonal) çizgiler hareket ve hız hissi verir.","Çizgi"],
+[svgWave,"Bu dalgalı (eğri) çizgiler hangi duyguyu uyandırır?",["Akıcılık, yumuşaklık","Sertlik","Güç, yükseklik","Durgunluk"],"Eğri ve dalgalı çizgiler su gibi akıcılık ve yumuşaklık hissi verir.","Çizgi"],
+[svgShape,"Görseldeki İKİ boyutlu öğeler hangi tasarım elemanıdır?",["Şekil","Biçim (form)","Doku","Mekân"],"Kare, daire ve üçgen düzdür, derinlikleri yoktur. Bunlar şekildir.","Şekil"],
+[svgForm,"Görseldeki küp, küre ve silindir hangi tasarım elemanıdır?",["Biçim (form)","Şekil","Çizgi","Nokta"],"Üç boyutlu (derinliği olan) yapılar biçimdir (form).","Biçim"],
+[svgTex,"Yüzeylerdeki benek, tarama ve tuğla desenleri hangi tasarım elemanını gösterir?",["Doku","Mekân","Biçim","Oran"],"Yüzeyin pürüzlü, desenli görünümü dokudur. Bunlar görsel dokudur.","Doku"],
+[sw(['#e63946','#f08c00','#ffd43b']),"Bu renk grubuna ne ad verilir?",["Sıcak renkler","Soğuk renkler","Ana renkler","Zıt renkler"],"Kırmızı, turuncu, sarı: ateşi ve güneşi hatırlatan sıcak renkler.","Renk"],
+[sw(['#1d7bd8','#2a9d55','#7b2cbf']),"Bu renk grubuna ne ad verilir?",["Soğuk renkler","Sıcak renkler","Ana renkler","Nötr renkler"],"Mavi, yeşil, mor: suyu ve gökyüzünü hatırlatan soğuk renkler.","Renk"],
+[sw(['#e63946','#ffd43b','#1d7bd8']),"Başka renklerin karışımıyla elde EDİLEMEYEN bu renklere ne denir?",["Ana renkler","Ara renkler","Soğuk renkler","Zıt renkler"],"Kırmızı, sarı, mavi ana renklerdir.","Renk"],
+[sw(['#f08c00','#2a9d55','#7b2cbf']),"İki ana rengin karışımıyla oluşan bu renklere ne denir?",["Ara renkler","Ana renkler","Sıcak renkler","Nötr renkler"],"Turuncu, yeşil, mor ara (ikincil) renklerdir.","Renk"],
+[svgPair,"Renk çemberinde karşı karşıya duran bu renk çiftine ne denir?",["Zıt (tamamlayıcı) renkler","Ana renkler","Sıcak renkler","Ara renkler"],"Mavi ile turuncu zıt renklerdir; yan yana birbirini daha canlı gösterir.","Renk"],
+[svgSpace,"Şekillerin arasında ve çevresinde kalan taralı boşluklar hangi tasarım elemanıdır?",["Mekân (boşluk)","Doku","Çizgi","Renk"],"Nesnelerin çevresindeki boş alan mekândır (negatif alan).","Mekân"],
+[svgDots,"Bu görseli oluşturan en küçük tasarım elemanı hangisidir?",["Nokta","Biçim","Doku","Mekân"],"Görsel, büyüyen noktaların bir sarmal oluşturacak şekilde dizilmesiyle yapılmıştır.","Nokta"],
+[emo('🚂💨⚙️'),"Buhar gücü ve mekanik makineler hangi endüstri dönemini simgeler?",["Endüstri 1.0","Endüstri 2.0","Endüstri 3.0","Endüstri 4.0"],"Endüstri 1.0: buhar makinesiyle başlayan makineleşme.","Endüstri"],
+[emo('💡🔌🏭'),"Elektrik ve seri üretim bandı hangi endüstri dönemini simgeler?",["Endüstri 2.0","Endüstri 1.0","Endüstri 3.0","Endüstri 4.0"],"Endüstri 2.0: elektrik ve montaj hattıyla seri üretim.","Endüstri"],
+[emo('💻🖨️🔧'),"Bilgisayarlar ve programlanabilir makinelerle otomasyon hangi dönemi simgeler?",["Endüstri 3.0","Endüstri 1.0","Endüstri 2.0","Endüstri 4.0"],"Endüstri 3.0: elektronik ve bilgisayarla otomasyon.","Endüstri"],
+[emo('🌐🤖📡'),"İnternete bağlı akıllı makineler ve yapay zekâ hangi dönemi simgeler?",["Endüstri 4.0","Endüstri 1.0","Endüstri 2.0","Endüstri 3.0"],"Endüstri 4.0: nesnelerin interneti, yapay zekâ, akıllı fabrikalar.","Endüstri"],
+[emo('🔭🪐✨'),"Teleskopla daha önce bilinmeyen bir gezegenin bulunması hangi kavrama örnektir?",["Keşif","İcat","İnovasyon","Endüstri"],"Gezegen zaten vardı; yalnızca bulundu. Bu bir keşiftir.","Keşif"],
+[emo('📱➡️⌚'),"Telefon özelliklerinin geliştirilip akıllı saate taşınması hangi kavrama örnektir?",["İnovasyon","Keşif","Bilim","Hammadde"],"Var olan teknoloji geliştirilip yeni bir değere dönüştürülmüş: inovasyon.","İnovasyon"],
+];
+
+const CARDS=[
+["Teknoloji","Bilginin, ihtiyaçları karşılamak ve problemleri çözmek için araç, gereç ve yöntemlere dönüştürülmesi."],
+["Bilim","Gözlem ve deneyle elde edilen, sistemli ve kanıtlanabilir bilgiler bütünü."],
+["Tasarım","Bir ihtiyaca yaratıcı çözümün zihinde planlanıp çizim ya da modelle ifade edilmesi."],
+["Keşif","Var olan ama bilinmeyen bir şeyin bulunması. Örnek: penisilin, yeni gezegen."],
+["İcat","Daha önce var olmayan bir şeyin ilk kez üretilmesi. Örnek: matbaa, telefon."],
+["İnovasyon","Var olanı geliştirip topluma ve ekonomiye değer katan yenilik. Örnek: akıllı telefon."],
+["Endüstri","Hammaddenin makinelerle işlenip çok sayıda ürüne dönüştürülmesi (sanayi)."],
+["Endüstri Çeşitleri","Hafif: gıda, tekstil. Ağır: demir-çelik, gemi, otomotiv."],
+["Endüstri 1.0 → 4.0","1.0 Buhar • 2.0 Elektrik ve seri üretim • 3.0 Bilgisayar ve otomasyon • 4.0 Nesnelerin interneti ve yapay zekâ"],
+["Nokta","Tasarımın en küçük elemanı."],
+["Çizgi","Hareket eden noktanın izi. Yatay: sakinlik • Dikey: güç • Eğik: hareket • Eğri: akıcılık"],
+["Şekil","İki boyutlu (en ve boy) kapalı alan: kare, daire, üçgen."],
+["Biçim (Form)","Üç boyutlu (en, boy, derinlik) yapı: küp, küre, silindir."],
+["Renk","Ana: kırmızı, sarı, mavi • Ara: turuncu, yeşil, mor • Sıcak / Soğuk • Zıt renkler"],
+["Doku","Yüzeyin karakteri. Dokunsal (elle hissedilir) ve görsel (gözle görülür)."],
+["Mekân","Nesnelerin kapladığı ve çevresinde kalan boşluk (pozitif ve negatif alan)."],
+["Ritim","Öğelerin düzenli aralıklarla tekrarı."],
+["Denge","Görsel ağırlıkların uyumlu dağılımı: simetrik, asimetrik, merkezî."],
+["Oran-Orantı","Parçaların birbirine ve bütüne göre büyüklük ilişkisi. Altın oran ≈ 1,618"],
+["Bütünlük","Tüm parçaların uyum içinde tek bir bütün oluşturması."],
+];
+
+/* ===================== DURUM ===================== */
+const $=s=>document.querySelector(s);
+const AV=[{e:'🦊',c:'#ff8a4c'},{e:'🐼',c:'#a99bff'},{e:'🐸',c:'#3ecf8e'},{e:'🐯',c:'#ffc23d'}];
+const OPT=[{s:'▲',c:'#e63946'},{s:'◆',c:'#1d7bd8'},{s:'●',c:'#2a9d55'},{s:'■',c:'#f08c00'}];
+const LEN={kisa:[3,3,2],normal:[4,4,3],uzun:[6,5,4]};
+const STAGES={mc:{n:'Kavram Avı',i:'🧠',d:'Çoktan seçmeli sorular. Doğru cevap 100 puan + hız bonusu (en fazla 50).'},
+  tf:{n:'Şimşek D/Y',i:'⚡',d:'Sadece 10 saniye! Doğru mu, yanlış mı? Dikkat: yanlış cevap −25 puan!'},
+  vis:{n:'Göz Kararı',i:'👁️',d:'Görseli incele: hangi tasarım elemanı ya da ilkesi? 100 puan + hız bonusu.'}};
+let ST={settings:{len:'normal',time:20,sound:true},rounds:[],champion:null,total:0};
+const KEY='tt7_turnuva_v1';
+function save(){try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}}
+function load(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){return null}}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+const BANK={mc:MC,tf:TF,vis:VIS};const decks={};
+function draw(t){if(!decks[t]||!decks[t].length)decks[t]=shuffle(BANK[t]);return decks[t].pop()}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
+const L=i=>String.fromCharCode(65+i);
+
+/* ---------- SES ---------- */
+let AC=null;
+function tone(f,d=.12,type='sine',v=.15,delay=0){if(!ST.settings.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+delay;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const sfx={click:()=>tone(660,.08,'square',.08),tick:()=>tone(1000,.05,'square',.06),
+ good:()=>{tone(660,.12);tone(880,.12,'sine',.15,.1);tone(1320,.2,'sine',.15,.2)},
+ bad:()=>{tone(220,.25,'sawtooth',.08)},
+ fan:()=>{[523,659,784,1046].forEach((f,i)=>tone(f,.25,'triangle',.18,i*.13))}};
+
+/* ===================== KURULUM ===================== */
+const RKEY='tt7_subeler_v1';let ROS={},SUBE='A';
+try{ROS=JSON.parse(localStorage.getItem(RKEY))||{}}catch(e){ROS={}}
+try{SUBE=localStorage.getItem(RKEY+'_s')||'A'}catch(e){}
+function saveRos(){try{localStorage.setItem(RKEY,JSON.stringify(ROS));localStorage.setItem(RKEY+'_s',SUBE)}catch(e){}}
+function roster(){return ROS[SUBE]=ROS[SUBE]||[]}
+function addName(n){n=n.trim().replace(/\s+/g,' ');if(!n)return false;const r=roster();if(r.length>=60){$('#err').textContent='Bir şubeye en fazla 60 öğrenci eklenebilir.';return false}
+ let m=n,k=2;while(r.includes(m))m=n+' '+(k++);r.push(m);return true}
+function renderChips(){const r=roster();const c=$('#chips');$('#subeTag').textContent='7-'+SUBE;
+ c.innerHTML=r.length?r.map((n,i)=>`<span class="chip"><i>${i+1}.</i>${esc(n)}<button data-i="${i}" title="Sil">✕</button></span>`).join(''):'<span class="empty">Henüz öğrenci eklenmedi. Yukarıdan ad yazıp ➕ Ekle\'ye basın.</span>';
+ c.querySelectorAll('button').forEach(b=>b.onclick=()=>{roster().splice(+b.dataset.i,1);saveRos();renderChips();sfx.click()});
+ document.querySelectorAll('#subeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===SUBE));updCount()}
+function parseNames(){return roster().slice()}
+function doAdd(){const inp=$('#newName');if(addName(inp.value)){$('#err').textContent='';saveRos();renderChips();sfx.click();const c=$('#chips');c.scrollTop=c.scrollHeight}inp.value='';inp.focus()}
+$('#addBtn').onclick=doAdd;
+$('#newName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doAdd()}});
+document.querySelectorAll('#subeSeg button').forEach(b=>b.onclick=()=>{SUBE=b.dataset.v;saveRos();$('#err').textContent='';renderChips();sfx.click()});
+$('#clearBtn').onclick=()=>{if(!roster().length)return;modal(`<div class="big">🗑</div><h2>7-${SUBE} listesi silinsin mi?</h2><p>${roster().length} öğrenci listeden çıkarılacak.</p>`,[['İptal','ghost',closeOv],['Evet, temizle','red',()=>{ROS[SUBE]=[];saveRos();renderChips();closeOv()}]])};
+$('#bulkBtn').onclick=()=>{modal(`<div class="big">📋</div><h2>7-${SUBE} – Toplu Öğrenci Ekle</h2><p>Her satıra bir öğrenci adı yazın ya da e-Okul listesinden kopyalayıp yapıştırın.</p><textarea id="bulkTa" placeholder="Ayşe Yılmaz&#10;Mehmet Kaya&#10;Zeynep Demir&#10;..."></textarea>`,
+ [['İptal','ghost',closeOv],['➕ Listeye Ekle','g',()=>{const lines=$('#bulkTa').value.split(/\r?\n/);let k=0;lines.forEach(l=>{if(addName(l))k++});saveRos();renderChips();closeOv();sfx.fan()}]]);setTimeout(()=>{const t=$('#bulkTa');if(t)t.focus()},50)};
+function roundsPlan(n){if(n<2)return'';let r=[],k=n;while(k>1){const g=Math.ceil(k/4);r.push(g===1?'Final':`${g} grup`);k=g}return '→ '+r.join(' → ')}
+function updCount(){const n=parseNames().length;$('#cnt').textContent=n+' öğrenci';$('#plan').textContent=roundsPlan(n)}
+
+function seg(id,key,conv){document.querySelectorAll(id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll(id+' button').forEach(x=>x.classList.remove('on'));b.classList.add('on');ST.settings[key]=conv(b.dataset.v);sfx.click()})}
+seg('#lenSeg','len',v=>v);seg('#timeSeg','time',v=>+v);seg('#sndSeg','sound',v=>v==='1');
+function makeGroups(list){const n=list.length,g=Math.ceil(n/4),base=Math.floor(n/g),ex=n%g,out=[];let k=0;for(let i=0;i<g;i++){const sz=base+(i<ex?1:0);out.push({players:list.slice(k,k+sz),winner:null,scores:null});k+=sz}return out}
+$('#startBtn').onclick=()=>{const names=parseNames();if(names.length<2){$('#err').textContent='7-'+SUBE+' şubesine en az 2 öğrenci ekleyin.';return}
+ $('#err').textContent='';sfx.fan();ST.rounds=[{groups:makeGroups($('#shuf').checked?shuffle(names):names)}];ST.champion=null;ST.total=names.length;ST.sube='7-'+SUBE;save();renderBracket();show('bracket')};
+$('#resumeBtn').onclick=()=>{const s=load();if(s){ST=s;if(ST.champion){showChampion()}else{renderBracket();show('bracket')}}};
+(function init(){const s=load();if(s&&s.rounds&&s.rounds.length){$('#resumeBtn').style.display='';ST.settings=s.settings||ST.settings;
+ const setSeg=(id,v)=>document.querySelectorAll(id+' button').forEach(b=>b.classList.toggle('on',b.dataset.v==String(v)));
+ setSeg('#lenSeg',ST.settings.len);setSeg('#timeSeg',ST.settings.time);setSeg('#sndSeg',ST.settings.sound?1:0);$('#resumeBtn').textContent='↩ Kayıtlı Turnuvaya Devam'+(s.sube?' ('+s.sube+')':'')}renderChips()})();
+
+/* ===================== TURNUVA TABLOSU ===================== */
+function roundName(ri){const r=ST.rounds[ri];if(r.groups.length===1)return'🏆 FİNAL';if(r.groups.length<=4)return'Yarı Final';return(ri+1)+'. Tur'}
+function nextMatch(){for(let r=0;r<ST.rounds.length;r++)for(let g=0;g<ST.rounds[r].groups.length;g++)if(!ST.rounds[r].groups[g].winner)return{r,g};return null}
+function renderBracket(){const nm=nextMatch();const cols=$('#cols');cols.innerHTML='';
+ ST.rounds.forEach((rd,ri)=>{const c=document.createElement('div');c.className='col';c.innerHTML=`<h3>${roundName(ri)}</h3>`;
+  rd.groups.forEach((gp,gi)=>{const d=document.createElement('div');const isNext=nm&&nm.r===ri&&nm.g===gi;d.className='grp'+(isNext?' next':'');
+   const title=rd.groups.length===1?'Final Maçı':'Grup '+L(gi);
+   d.innerHTML=`<div class="gt"><span>${title}</span>${isNext?'<span>▶ SIRADAKİ</span>':gp.winner?'<span>✔</span>':''}</div>`+
+   gp.players.map((p,pi)=>`<div class="pn ${gp.winner?(gp.winner===p?'w':'l'):''}">${AV[pi].e} ${esc(p)}${gp.winner===p?' ⭐':''}${gp.scores?`<span class="s">${gp.scores[pi]}</span>`:''}</div>`).join('');
+   if(isNext){d.style.cursor='pointer';d.onclick=()=>launch()}c.appendChild(d)});
+  cols.appendChild(c)});
+ const done=ST.rounds.reduce((a,r)=>a+r.groups.filter(g=>g.winner).length,0),all=ST.rounds.reduce((a,r)=>a+r.groups.length,0);
+ $('#bSube').textContent=ST.sube?'– '+ST.sube:'';$('#bInfo').textContent=`${ST.total} öğrenci • Oynanan maç: ${done}/${all}`;
+ $('#nextMatchBtn').style.display=nm?'':'none';
+ if(!nm&&ST.champion){$('#nextMatchBtn').style.display='';$('#nextMatchBtn').textContent='🏆 Şampiyonu Göster';$('#nextMatchBtn').onclick=showChampion}
+ else{$('#nextMatchBtn').textContent='▶ Sıradaki Maçı Başlat';$('#nextMatchBtn').onclick=launch}}
+function launch(){const nm=nextMatch();if(!nm)return;sfx.click();startMatch(ST.rounds[nm.r].groups[nm.g].players,nm)}
+$('#resetBtn').onclick=()=>modal(`<div class="big">🔄</div><h2>Yeni turnuva?</h2><p>Mevcut turnuva silinecek.</p>`,[['İptal','ghost',closeOv],['Evet, sıfırla','red',()=>{closeOv();try{localStorage.removeItem(KEY)}catch(e){}ST.rounds=[];ST.champion=null;$('#resumeBtn').style.display='none';show('setup')}]]);
+
+/* ===================== MAÇ ===================== */
+let M=null,TID=null;
+function startMatch(names,ctx){const ln=LEN[ST.settings.len]||LEN.normal;const plan=[];
+ [['mc',ln[0]],['tf',ln[1]],['vis',ln[2]]].forEach(([t,c])=>{for(let i=0;i<c;i++)plan.push({type:t,data:draw(t)})});
+ M={ctx,players:names.map((n,i)=>({name:n,score:0,av:AV[i],ok:0})),plan,idx:-1,tb:false,active:null,tbWinner:null,phase:'idle'};
+ const rd=ST.rounds[ctx.r];$('#gRound').textContent=(ST.sube?ST.sube+' • ':'')+roundName(ctx.r)+(rd.groups.length>1?' • Grup '+L(ctx.g):'');
+ show('game');$('#opts').innerHTML='';$('#qText').textContent='';$('#qCat').textContent='';$('#qSvg').style.display='none';$('#exp').classList.remove('on');
+ renderPanels('mc');
+ modal(`<div class="big">🎮</div><h2>${roundName(ctx.r)}${rd.groups.length>1?' – Grup '+L(ctx.g):''}</h2>
+ <div class="rank">${M.players.map(p=>`<div class="rk" style="--c:${p.av.c}">${p.av.e} ${esc(p.name)}</div>`).join('')}</div>
+ <p>Herkes kendi renkli paneline geçsin! ${plan.length} soru • 3 bölüm</p>`,[['Hazırız! Başla 🚀','g',()=>{closeOv();nextStep()}]]);}
+function nextStep(){M.idx++;if(M.idx>=M.plan.length){endMatch();return}
+ const it=M.plan[M.idx];if(M.idx===0||M.plan[M.idx-1].type!==it.type){const s=STAGES[it.type];const k=['mc','tf','vis'].indexOf(it.type)+1;
+  sfx.fan();modal(`<div class="big">${s.i}</div><h2>${k}. Bölüm: ${s.n}</h2><p>${s.d}</p>`,[['Başla ▶','g',()=>{closeOv();ask(it)}]])}else ask(it)}
+function prep(it){const d=it.data;if(it.type==='tf')return{type:'tf',text:d[0],ans:d[1]?0:1,exp:d[2],cat:'Doğru mu, Yanlış mı?',opts:['DOĞRU','YANLIŞ']};
+ const isV=it.type==='vis';const q=isV?d[1]:d[0],os=isV?d[2]:d[1],e=isV?d[3]:d[2],cat=isV?d[4]:d[3];
+ const order=shuffle([0,1,2,3]);return{type:it.type,svg:isV?d[0]:null,text:q,opts:order.map(i=>os[i]),ans:order.indexOf(0),exp:e,cat}}
+function ask(it){const Q=prep(it);M.Q=Q;M.answers={};M.phase='q';
+ const total=M.tb?M.plan.length:M.plan.length;$('#gStage').textContent=M.tb?'⚡ Altın Soru':STAGES[it.type].n;
+ $('#gNum').textContent=M.tb?'Eşitlik bozma':`Soru ${M.idx+1}/${M.plan.length}`;
+ $('#qCat').textContent=Q.cat||'';$('#qText').textContent=Q.text;
+ document.querySelector('.stage').classList.toggle('v',!!Q.svg);const sv=$('#qSvg');if(Q.svg){sv.innerHTML=Q.svg;sv.style.display=''}else{sv.style.display='none';sv.innerHTML=''}
+ const op=$('#opts');op.className='opts'+(Q.type==='tf'?' tf':'');
+ op.innerHTML=Q.opts.map((o,i)=>{const st=Q.type==='tf'?{s:i?'✖':'✔',c:i?'#e63946':'#2a9d55'}:OPT[i];return`<div class="opt" style="background:${st.c}"><span class="sh">${st.s}</span><span>${esc(o)}</span><span class="who" id="who${i}"></span></div>`}).join('');
+ $('#exp').classList.remove('on');renderPanels(Q.type);
+ const lim=M.tb?15:(Q.type==='tf'?10:ST.settings.time);startTimer(lim);$('#pauseBtn').style.visibility='';$('#skipBtn').style.visibility=''}
+function renderPanels(type){const P=$('#panels');P.style.gridTemplateColumns=`repeat(${M.players.length},1fr)`;
+ P.innerHTML=M.players.map((p,i)=>{const btns=type==='tf'?
+  `<button class="ab" data-p="${i}" data-c="0" style="background:#2a9d55">✔<small>D</small></button><button class="ab" data-p="${i}" data-c="1" style="background:#e63946">✖<small>Y</small></button>`:
+  OPT.map((o,k)=>`<button class="ab" data-p="${i}" data-c="${k}" style="background:${o.c}">${o.s}<small>${L(k)}</small></button>`).join('');
+  const out=M.active&&!M.active.includes(i);
+  return`<div class="panel${out?' out':''}" id="pn${i}" style="--c:${p.av.c}"><div class="ph"><span>${p.av.e}</span><span class="nm">${esc(p.name)}</span><span class="sc" id="sc${i}">${p.score}</span></div>
+  <div class="pb" ${type==='tf'?'style="grid-template-columns:1fr 1fr"':''}>${btns}</div><div class="pmsg" id="pm${i}"></div></div>`}).join('');
+ P.querySelectorAll('.ab').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();answer(+b.dataset.p,+b.dataset.c)}))}
+function answer(i,c){if(!M||M.phase!=='q'||M.paused||M.answers[i]||(M.active&&!M.active.includes(i)))return;
+ M.answers[i]={c,t:M.el};sfx.click();const pn=$('#pn'+i);pn.classList.add('locked');$('#pm'+i).innerHTML='🔒<br>Kilitlendi';
+ const act=M.active||M.players.map((_,k)=>k);if(act.every(k=>M.answers[k]))setTimeout(()=>{if(M&&M.phase==='q')reveal()},450)}
+function startTimer(lim){clearInterval(TID);M.lim=lim;M.el=0;M.last=performance.now();M.paused=false;M.lastSec=lim;$('#pauseBtn').textContent='⏸ Duraklat';TID=setInterval(tick,50);tick()}
+function tick(){if(!M||M.phase!=='q'){clearInterval(TID);return}const now=performance.now();if(!M.paused)M.el+=(now-M.last)/1000;M.last=now;
+ const rem=Math.max(0,M.lim-M.el),sec=Math.ceil(rem);$('#tNum').textContent=sec;const t=$('#timer');t.style.setProperty('--p',(rem/M.lim*100)+'%');t.classList.toggle('hot',rem<=5&&rem>0);
+ if(sec<M.lastSec){M.lastSec=sec;if(sec<=5&&sec>0)sfx.tick()}if(rem<=0)reveal()}
+function reveal(){if(M.phase!=='q')return;M.phase='r';clearInterval(TID);$('#timer').classList.remove('hot');$('#pauseBtn').style.visibility='hidden';$('#skipBtn').style.visibility='hidden';
+ const Q=M.Q;const act=M.active||M.players.map((_,k)=>k);let anyGood=false;
+ $('#opts').classList.add('rev');$('#opts').children[Q.ans].classList.add('right');
+ act.forEach(i=>{const a=M.answers[i],pn=$('#pn'+i),pm=$('#pm'+i),p=M.players[i];pn.classList.add('locked');
+  if(a){const w=$('#who'+a.c);if(w)w.innerHTML+=p.av.e}
+  if(a&&a.c===Q.ans){anyGood=true;p.ok++;if(!M.tb){const pts=100+Math.round(50*Math.max(0,1-a.t/M.lim));p.score+=pts;pm.innerHTML=`✔ +${pts}`}else pm.innerHTML=`✔ ${a.t.toFixed(1)} sn`;pn.classList.add('ok')}
+  else if(a){const pen=(!M.tb&&Q.type==='tf')?25:0;p.score-=pen;pm.innerHTML=pen?`✖ −${pen}`:'✖ Yanlış';pn.classList.add('bad')}
+  else{pm.innerHTML='⌛ Süre doldu';pn.classList.add('bad')}
+  pm.classList.add('pop');$('#sc'+i).textContent=p.score});
+ anyGood?sfx.good():sfx.bad();
+ let extra='';if(M.tb){const good=act.filter(i=>M.answers[i]&&M.answers[i].c===Q.ans).sort((a,b)=>M.answers[a].t-M.answers[b].t);
+  if(good.length){M.tbWinner=good[0];extra=` <br>⚡ <b>${esc(M.players[good[0]].name)}</b> en hızlı doğru cevabı verdi!`}else extra=' <br>Kimse bilemedi, yeni Altın Soru geliyor!'}
+ $('#expT').innerHTML=`<b>Doğru cevap: ${esc(Q.opts[Q.ans])}</b> – ${esc(Q.exp)}${extra}`;$('#exp').classList.add('on')}
+$('#contBtn').onclick=()=>{if(!M||M.phase!=='r')return;sfx.click();$('#opts').classList.remove('rev');
+ if(M.tb){if(M.tbWinner!==null)finishMatch(M.tbWinner);else ask({type:'mc',data:draw('mc')})}else nextStep()};
+function endMatch(){const mx=Math.max(...M.players.map(p=>p.score));const tied=M.players.map((p,i)=>i).filter(i=>M.players[i].score===mx);
+ if(tied.length>1){M.tb=true;M.active=tied;M.tbWinner=null;sfx.fan();
+  modal(`<div class="big">⚡</div><h2>Eşitlik! Altın Soru</h2><p>${tied.map(i=>M.players[i].av.e+' '+esc(M.players[i].name)).join(' & ')} eşit puanda (${mx}).<br>Doğru cevabı <b>en hızlı</b> veren kazanır!</p>`,[['Altın Soruya Geç ⚡','g',()=>{closeOv();ask({type:'mc',data:draw('mc')})}]]);return}
+ finishMatch(tied[0])}
+function finishMatch(w){M.phase='done';clearInterval(TID);const ctx=M.ctx,g=ST.rounds[ctx.r].groups[ctx.g];g.winner=M.players[w].name;g.scores=M.players.map(p=>p.score);
+ const rd=ST.rounds[ctx.r];let champ=false;
+ if(rd.groups.every(x=>x.winner)){const ws=rd.groups.map(x=>x.winner);if(ws.length===1){ST.champion=ws[0];champ=true}else ST.rounds.push({groups:makeGroups(ws)})}
+ save();sfx.fan();confetti(2500);
+ const order=M.players.map((p,i)=>i).sort((a,b)=>(a===w?-1:b===w?1:M.players[b].score-M.players[a].score));const med=['🥇','🥈','🥉','4.'];
+ modal(`<div class="big">🎉</div><h2>${champ?'Final bitti!':'Grup Birincisi'}</h2><h2 style="color:#ffc23d">${M.players[w].av.e} ${esc(M.players[w].name)}</h2>
+ <div class="rank">${order.map((i,k)=>`<div class="rk ${k===0?'first':''}" style="--c:${M.players[i].av.c}">${med[k]} ${M.players[i].av.e} ${esc(M.players[i].name)}<span class="s">${M.players[i].score} puan • ${M.players[i].ok} doğru</span></div>`).join('')}</div>
+ <p>${champ?'Şampiyonumuz belli oldu! 🏆':'Bir üst tura yükseldi! 🚀'}</p>`,[[champ?'🏆 Şampiyonu Göster':'📊 Turnuva Tablosuna Dön','g',()=>{closeOv();M=null;champ?showChampion():(renderBracket(),show('bracket'))}]])}
+$('#pauseBtn').onclick=()=>{if(!M||M.phase!=='q')return;M.paused=!M.paused;$('#pauseBtn').textContent=M.paused?'▶ Devam':'⏸ Duraklat';
+ if(M.paused)modal(`<div class="big">⏸</div><h2>Oyun Duraklatıldı</h2>`,[['▶ Devam Et','g',()=>{closeOv();M.paused=false;M.last=performance.now();$('#pauseBtn').textContent='⏸ Duraklat'}]])};
+$('#skipBtn').onclick=()=>{if(M&&M.phase==='q')reveal()};
+$('#quitBtn').onclick=()=>{if(!M)return;const wasQ=M.phase==='q';if(wasQ)M.paused=true;
+ modal(`<div class="big">✖</div><h2>Maçtan çıkılsın mı?</h2><p>Bu maç kaydedilmeyecek; daha sonra yeniden oynanabilir.</p>`,[['Hayır, devam','ghost',()=>{closeOv();if(M){M.paused=false;M.last=performance.now()}}],['Evet, çık','red',()=>{closeOv();clearInterval(TID);M=null;renderBracket();show('bracket')}]])};
+
+/* ===================== ŞAMPİYON ===================== */
+function showChampion(){show('champion');$('#champTitle').textContent=(ST.sube?ST.sube+' ':'')+'SINIF ŞAMPİYONU';$('#champName').textContent=ST.champion;const f=ST.rounds[ST.rounds.length-1].groups[0];
+ $('#champInfo').innerHTML=`${ST.total} öğrenci arasından ${ST.rounds.length} tur sonunda şampiyon oldu!<br>Finalistler: ${f.players.map(esc).join(' • ')}`;sfx.fan();setTimeout(sfx.fan,700);confetti(8000)}
+$('#showBracketBtn').onclick=()=>{renderBracket();show('bracket')};
+$('#newTourBtn').onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}ST.rounds=[];ST.champion=null;$('#resumeBtn').style.display='none';show('setup')};
+
+/* ===================== MODAL / KARTLAR ===================== */
+let ovBtns=[];
+function modal(html,btns){$('#ovCard').innerHTML=html+`<div class="row" style="justify-content:center;margin-top:1em" id="ovB"></div>`;ovBtns=btns;
+ btns.forEach(([t,cls,fn],k)=>{const b=document.createElement('button');b.className='btn '+(cls||'');b.textContent=t;b.onclick=fn;$('#ovB').appendChild(b)});$('#ov').classList.add('on')}
+function closeOv(){$('#ov').classList.remove('on');$('#ovCard').classList.remove('wide');ovBtns=[]}
+function openCards(){const cols=['#ffc23d','#3ecf8e','#a99bff','#ff8a4c','#7fd3ff'];
+ modal(`<h2>📚 Kavram Kartları</h2><p style="margin:.2em 0">Karta dokun, arkasını çevir!</p><div class="cards">${CARDS.map((c,i)=>`<div class="fc" onclick="this.classList.toggle('f')"><div class="in"><div class="fa" style="--c:${cols[i%5]}">${esc(c[0])}</div><div class="ba">${esc(c[1])}</div></div></div>`).join('')}</div>`,[['Kapat','g',closeOv]]);$('#ovCard').classList.add('wide')}
+$('#cardsBtn').onclick=openCards;$('#cardsBtn2').onclick=openCards;
+function fs(){try{if(!document.fullscreenElement)document.documentElement.requestFullscreen().catch(()=>{});else document.exitFullscreen()}catch(e){}}
+$('#fsBtn').onclick=fs;$('#fsBtn2').onclick=fs;
+document.addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT')return;if(e.code==='Space'||e.code==='Enter'){e.preventDefault();
+ if($('#ov').classList.contains('on')&&ovBtns.length){ovBtns[ovBtns.length-1][2]();return}
+ if(M&&M.phase==='r'){$('#contBtn').click();return}
+ if($('#bracket').classList.contains('on')&&nextMatch())launch()}});
+
+/* ===================== KONFETİ ===================== */
+const cv=$('#confetti'),cx=cv.getContext('2d');let parts=[],cEnd=0,cRun=false;
+function confetti(ms){cv.width=innerWidth;cv.height=innerHeight;cEnd=performance.now()+ms;const cols=['#ffc23d','#e63946','#3ecf8e','#1d7bd8','#a99bff','#ff8a4c'];
+ for(let i=0;i<180;i++)parts.push({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,r:Math.random()*6.28,vr:(Math.random()-.5)*.3,w:8+Math.random()*8,c:cols[i%6]});
+ if(!cRun){cRun=true;requestAnimationFrame(cf)}}
+function cf(t){cx.clearRect(0,0,cv.width,cv.height);const alive=t<cEnd;
+ parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;if(p.y>cv.height+20&&alive){p.y=-20;p.x=Math.random()*cv.width}cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.w/4,p.w,p.w/2);cx.restore()});
+ parts=parts.filter(p=>p.y<cv.height+30);if(parts.length)requestAnimationFrame(cf);else{cRun=false;cx.clearRect(0,0,cv.width,cv.height)}}
+</script>
+</body>
+</html>

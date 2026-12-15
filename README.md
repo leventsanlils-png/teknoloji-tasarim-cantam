@@ -45,4 +45,5 @@ firebase deploy --only hosting,firestore
 ## Çanta'ya gömülü uygulamalar
 
 - `eokul/` E-Okul Veri Aktarma Sistemi (Öğretmen araçları → E-Okul Veri Aktarma, `#eokul`). Çanta'da giriş yapan öğretmenin verisi Firestore `olcek/{uid}` belgesine kaydedilir; tek başına açılınca tarayıcıda saklanır.
+- `turnuva7/` Tasarım ve Teknoloji Turnuvası, 7. sınıf 1. ünite (Ders oyunları ve Üniteler → 7. sınıf, `#turnuva7`).
 - `atolye8/` Tasarım Atölyesi Oyunu, 8. sınıf (Ders oyunları ve Üniteler → 8. sınıf, `#atolye8`).

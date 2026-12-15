@@ -68,6 +68,7 @@ const IC = {
  dersplani:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h6"/>',
  takip:'<path d="M9 6h12M9 12h12M9 18h12"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18h4"/>',
  'atolye8':'<path d="M12 2l8 4.5v9L12 20l-8-4.5v-9z"/><path d="M4 6.5l8 4.5 8-4.5M12 11v9"/><circle cx="18.5" cy="19.5" r="2.5"/>',
+ 'turnuva7':'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8M9 18h6"/>',
  'eokul':'<rect x="3" y="4" width="12" height="9" rx="1"/><path d="M1 16h16"/><path d="M16 8a4 4 0 0 1 6 3.5A3 3 0 0 1 20 17h-3"/><path d="M19 11l-2 2 2 2"/><path d="M6 8h6M6 10.5h4"/>',
  'quiz-tahta':'<rect x="2" y="3" width="20" height="13" rx="1"/><path d="M12 16v3M7 22l5-3 5 3"/><path d="M10 7.5a2 2 0 0 1 4 .5c0 1.5-2 1.5-2 3M12 13h.01"/>',
  canta:'<rect x="3" y="8" width="18" height="13" rx="3"/><path d="M8.5 8V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V8M3 13h18M10.5 13v2h3v-2"/>',
@@ -101,6 +102,7 @@ const GAMES = [
   ['hafiza', 'Biyomimikri Hafıza', 'Ürünü, esinlendiği canlıyla eşleyen kart çevirme oyunu.'],
   ['sirala', 'Süreç Sıralama', 'Tasarım ve mühendislik süreç adımlarını doğru sıraya dizin.'],
   ['siniflandir', 'Sınıflandır', 'Enerji kaynakları, taşıtlar, eleman-ilke, fikrî haklar.'],
+  ['turnuva7', 'Tasarım ve Teknoloji Turnuvası (7. sınıf)', '7. sınıf 1. ünite için takımlı turnuva oyunu; Levent Şanlı\'nın uygulaması.'],
   ['atolye8', 'Tasarım Atölyesi (8. sınıf)', '3B tasarım, akıllı ürünler, sensörler, inovatif ürün ve tanıtım bölümleriyle Levent Şanlı\'nın atölye oyunu.']
 ];
 const APPS = [
@@ -197,6 +199,7 @@ R.uniteler = () => {
   const draw = () => {
     V.innerHTML = band(`<h1>Üniteler</h1><p class="mute">Her ünitede öğrenme çıktıları, anahtar kavramlar, içerik çerçevesi, hazır etkinlikler ve ünite testi bulunur.</p>
     <div class="seg" style="margin:8px 0 20px"><button data-s="7" class="${s == 7 ? 'on' : ''}">7. sınıf · 72 saat</button><button data-s="8" class="${s == 8 ? 'on' : ''}">8. sınıf · 72 saat</button></div>
+    ${s == 7 ? `<a class="card" href="#turnuva7" style="display:flex;gap:14px;align-items:center;margin-bottom:16px;border-color:var(--y)"><div class="icw">${ic('turnuva7')}</div><div><h3 style="margin:0">Tasarım ve Teknoloji Turnuvası</h3><div class="mute small">7. sınıf 1. ünite için takımlı turnuva oyunu.</div></div></a>` : ''}
     ${s == 8 ? `<a class="card" href="#atolye8" style="display:flex;gap:14px;align-items:center;margin-bottom:16px;border-color:var(--y)"><div class="icw">${ic('atolye8')}</div><div><h3 style="margin:0">Tasarım Atölyesi Oyunu</h3><div class="mute small">8. sınıflar için: 3B tasarım, akıllı ürünler, sensörler, inovatif ürün ve tanıtım.</div></div></a>` : ''}
     <div class="ulist">${unitRows(s)}</div><p class="note" style="margin-top:14px">Yıllık 72 saatin 70 saati ünitelere, 2 saati okul temelli planlamaya ayrılmıştır.</p>`);
     $$('.seg button').forEach(b => b.onclick = () => { s = +b.dataset.s; S.set('sinif', s); draw(); });
@@ -818,6 +821,7 @@ const embed = (src, title, back, backLabel) => {
   <iframe src="${src}" title="${title}" allow="fullscreen" style="width:100%;height:calc(100vh - 150px);min-height:560px;border:1px solid var(--line);border-radius:14px;background:#0b0b0c;display:block"></iframe></section>`;
 };
 R.eokul = () => embed('eokul/index.html', 'E-Okul Veri Aktarma Sistemi', 'ogretmen', 'Öğretmen araçları');
+R.turnuva7 = () => embed('turnuva7/index.html', 'Tasarım ve Teknoloji Turnuvası', 'oyunlar', 'Ders oyunları');
 R.atolye8 = () => embed('atolye8/index.html', 'Tasarım Atölyesi Oyunu', 'oyunlar', 'Ders oyunları');
 R.yillik = () => {
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
