@@ -15,9 +15,20 @@
 |---|---|
 | `index.html` | Sayfa yapısı ve tasarım (sarı-siyah asistan paneli) |
 | `data.js` | Tüm müfredat, etkinlik, soru ve oyun verisi |
-| `app.js` | Uygulama ve araçların kodu |
+| `app.js` | Uygulama, araçlar, giriş ve yönetim paneli |
+| `firebase-config.js` | Firebase web ayarları (Firebase Hosting'de boş kalabilir) |
+| `firestore.rules` | Veritabanı erişim kuralları |
+| `firebase.json` | Firebase Hosting ve Firestore ayarı |
 
 Kurulum gerekmez: `index.html` dosyasını tarayıcıda açmak yeterlidir. Kaydedilen listeler ve notlar yalnızca o tarayıcıda (localStorage) tutulur.
+
+## Hesaplar (Firebase)
+- **Öğretmen girişi:** Öğretmenler "Hesap Oluştur" ile ad, okul, e-posta ve şifreyle kendi hesabını açar; sonra e-posta ve şifreyle girer. "Şifremi unuttum" sıfırlama e-postası gönderir.
+- **Yönetici girişi:** Yalnızca şifre sorulur. Yönetici hesabı Firebase konsolunda bir kez oluşturulur (Authentication → Users → Add user, e-posta `yonetici@ttcantam.app`). Şifre kodda ya da depoda tutulmaz.
+- **Yönetim paneli:** Kayıtlı öğretmenleri listeler, hesapları açar veya kapatır.
+- Firebase konsolunda Authentication → Sign-in method bölümünden **E-posta/Şifre** açılmalı ve bir **Firestore** veritabanı oluşturulmalıdır. Erişim kuralları `firestore.rules` dosyasındadır.
+- Firebase Hosting'de ayarlar otomatik okunur. Başka bir yerde (ör. GitHub Pages) yayınlarken `firebase-config.js` dosyasına web uygulaması ayarlarını yazın.
+- claude.ai önizlemesinde giriş kapalıdır; uygulama açık önizleme olarak çalışır.
 
 ## Yayınlama
 **GitHub Pages:** Depo herkese açıksa Settings → Pages → Branch: `main`, klasör `/ (root)`.
@@ -26,5 +37,5 @@ Kurulum gerekmez: `index.html` dosyasını tarayıcıda açmak yeterlidir. Kayde
 ```bash
 npm install -g firebase-tools
 firebase login
-firebase deploy --only hosting --project PROJE_KIMLIGI
+firebase deploy --only hosting,firestore --project PROJE_KIMLIGI
 ```

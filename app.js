@@ -153,7 +153,8 @@ R.ana = () => {
   const w7 = wk(7), w8 = wk(8);
   const DAY = [['Ders başı', 'Günün kavramı: ' + w[0], '#eslestir'], [w7.t, w7.d, '#' + w7.h], [w8.t, w8.d, '#' + w8.h], ['Ders sonu', 'Çıkış kartı ya da 5 soruluk test', '#quiz']];
   V.innerHTML = `<section class="dash"><div class="dl">
-   <div class="eye">LEVENT ŞANLI · TEKNOLOJİ VE TASARIM</div><div class="logo1">ÇANTAM<i>.</i></div>
+   <div class="eye">TEKNOLOJİ VE TASARIM · 7-8. SINIF</div><div class="logo1" style="font-size:clamp(30px,3.4vw,42px)">LEVENT ŞANLI<br>T.T ÇANTAM<i>.</i></div>
+   ${A.user ? `<div class="pill">Giriş: ${esc(A.admin ? 'Yönetici' : (A.prof?.ad || A.user.email))}</div><div class="row">${A.admin ? '<a class="btn sm" href="#yonetim">Yönetim paneli</a>' : ''}<a class="btn sm alt" href="#cikis">Çıkış</a></div>` : `<div class="row" style="margin-bottom:6px"><a class="btn sm" href="#giris-yonetici">Yönetici Girişi</a><a class="btn sm alt" href="#giris-ogretmen">Öğretmen Girişi</a></div>`}
    <div class="pill">Müfredat: TYMM 2026-2027 · HAZIR</div><div class="pill">17 ünite · ${nq} soru · ${GAMES.length + APPS.length + TOOLS.length} araç</div>
    <button class="orb2" id="orb" aria-label="Küreye dokun, sesli selamlama"><span class="r1"></span><span class="r2"></span><span class="ball"><span class="wave">${[...Array(15)].map((_, i) => `<i style="animation-delay:${(i % 5) * .12}s;height:${8 + ((i * 7) % 18)}px"></i>`).join('')}</span><b id="ost">Hazır</b></span></button>
    <p class="note" style="text-align:center">Küreye dokun: Çanta seni sesli selamlar.</p>
@@ -901,16 +902,110 @@ R.takip = () => {
   $('#tk').onchange = $('#ts2').onchange = draw; draw();
 };
 
+/* ---------- accounts: Firebase Authentication + Firestore ---------- */
+/* Yönetici hesabı Firebase konsolunda oluşturulur; şifre kodda tutulmaz. */
+const ADMIN_EMAIL = 'yonetici@ttcantam.app';
+const A = { mode: 'yukleniyor', user: null, prof: null, admin: false, fb: null };
+const loadJS = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+const FBV = '10.12.2';
+const initAuth = async () => {
+  let cfg = window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey ? window.FIREBASE_CONFIG : null;
+  if (!cfg && location.protocol == 'https:' && !/claude\.ai|claudeusercontent/.test(location.host)) { try { const r = await fetch('/__/firebase/init.json'); if (r.ok) cfg = await r.json(); } catch (e) {} }
+  if (!cfg) { A.mode = 'onizleme'; return; }
+  try {
+    for (const m of ['app', 'auth', 'firestore']) await loadJS(`https://cdn.jsdelivr.net/npm/firebase@${FBV}/firebase-${m}-compat.js`);
+    const app = firebase.initializeApp(cfg); A.fb = { auth: app.auth(), db: app.firestore() };
+    A.fb.auth.languageCode = 'tr';
+    await new Promise(res => A.fb.auth.onAuthStateChanged(async u => {
+      A.user = u; A.admin = !!u && u.email == ADMIN_EMAIL; A.prof = null;
+      if (u && !A.admin) { try { const d = await A.fb.db.doc('ogretmenler/' + u.uid).get(); A.prof = d.exists ? d.data() : null; } catch (e) {} }
+      A.mode = 'firebase'; navUser(); res(); route();
+    }));
+  } catch (e) { A.mode = 'hata'; }
+};
+const navUser = () => {
+  const n = $('#nav'); $$('#nav .au').forEach(x => x.remove());
+  if (A.mode != 'firebase' || !A.user) return;
+  if (A.admin) n.insertAdjacentHTML('beforeend', '<a class="au" href="#yonetim" data-s="yonetim">Yönetim</a>');
+  n.insertAdjacentHTML('beforeend', `<a class="au" href="#cikis">Çıkış (${esc(A.admin ? 'Yönetici' : (A.prof?.ad || 'Öğretmen').split(' ')[0])})</a>`);
+};
+const fbErr = e => ({ 'auth/invalid-credential': 'E-posta ya da şifre hatalı.', 'auth/wrong-password': 'Şifre hatalı.', 'auth/user-not-found': 'Bu e-postayla kayıtlı hesap yok.', 'auth/email-already-in-use': 'Bu e-postayla zaten bir hesap var. Giriş yapın.', 'auth/weak-password': 'Şifre en az 6 karakter olmalı.', 'auth/invalid-email': 'E-posta adresi geçersiz.', 'auth/too-many-requests': 'Çok fazla deneme yapıldı. Biraz sonra tekrar deneyin.', 'auth/network-request-failed': 'İnternet bağlantısı kurulamadı.' }[e?.code] || 'Bir sorun oluştu: ' + (e?.message || e));
+R.giris = (tip) => {
+  tip = tip || 'ogretmen';
+  const pre = A.mode != 'firebase';
+  V.innerHTML = `<section class="dash" style="grid-template-columns:minmax(0,1fr) minmax(0,440px);align-items:center">
+  <div class="dl" style="align-items:flex-start"><div class="eye">TEKNOLOJİ VE TASARIM · 7-8. SINIF</div>
+   <div class="logo1" style="font-size:clamp(40px,6vw,72px)">LEVENT ŞANLI<br>T.T ÇANTAM<i>.</i></div>
+   <p style="max-width:34em">Üniteler, ders oyunları, öğrenci uygulamaları ve öğretmen araçları. Öğretmenler kendi hesabını oluşturup giriş yapar.</p>
+   <button class="orb2" style="margin:10px 0" tabindex="-1" aria-hidden="true"><span class="r1"></span><span class="r2"></span><span class="ball"><span class="wave">${[...Array(15)].map((_, i) => `<i style="height:${8 + ((i * 7) % 18)}px"></i>`).join('')}</span><b>Giriş</b></span></button></div>
+  <div class="card" style="padding:24px">
+   <div class="tabs" role="tablist"><button data-g="yonetici" class="${tip == 'yonetici' ? 'on' : ''}">Yönetici Girişi</button><button data-g="ogretmen" class="${tip == 'ogretmen' ? 'on' : ''}">Öğretmen Girişi</button><button data-g="kayit" class="${tip == 'kayit' ? 'on' : ''}">Hesap Oluştur</button></div>
+   ${pre ? `<p class="out" style="margin-top:12px">Hesap sistemi Çanta'nın web sitesinde (Firebase) çalışır. Bu önizlemede giriş kapalıdır.</p><a class="btn" style="width:100%;margin-top:10px" href="#ana">Önizlemeye devam et</a>` :
+   `<form id="gf" style="margin-top:6px">${tip == 'kayit' ? `<label for="g-ad">Ad soyad</label><input id="g-ad" required autocomplete="name"><label for="g-okul">Okul</label><input id="g-okul" required>` : ''}
+   ${tip != 'yonetici' ? `<label for="g-ep">E-posta</label><input id="g-ep" type="email" required autocomplete="email">` : ''}
+   <label for="g-sf">Şifre</label><input id="g-sf" type="password" required minlength="6" autocomplete="${tip == 'kayit' ? 'new-password' : 'current-password'}">
+   <p id="gm" class="small" style="color:var(--bad);min-height:1.4em;margin:8px 0"></p>
+   <button class="btn" style="width:100%">${tip == 'yonetici' ? 'Yönetici olarak gir' : tip == 'kayit' ? 'Hesabımı oluştur' : 'Giriş yap'}</button>
+   ${tip == 'ogretmen' ? '<button type="button" class="btn alt sm" id="gr" style="margin-top:10px">Şifremi unuttum</button>' : ''}</form>`}
+  </div></section>`;
+  $$('[data-g]').forEach(b => b.onclick = () => R.giris(b.dataset.g));
+  if (pre) return;
+  const m = t => $('#gm').textContent = t;
+  $('#gf').onsubmit = async e => {
+    e.preventDefault(); m(''); const sf = $('#g-sf').value, btn = $('#gf .btn'); btn.disabled = true;
+    try {
+      if (tip == 'yonetici') await A.fb.auth.signInWithEmailAndPassword(ADMIN_EMAIL, sf);
+      else if (tip == 'ogretmen') await A.fb.auth.signInWithEmailAndPassword($('#g-ep').value.trim(), sf);
+      else {
+        const ad = $('#g-ad').value.trim(), okul = $('#g-okul').value.trim(), ep = $('#g-ep').value.trim();
+        const c = await A.fb.auth.createUserWithEmailAndPassword(ep, sf);
+        const prof = { ad, okul, eposta: ep, aktif: true, kayit: firebase.firestore.FieldValue.serverTimestamp() };
+        await A.fb.db.doc('ogretmenler/' + c.user.uid).set(prof); A.prof = { ...prof, kayit: null }; navUser();
+      }
+      location.hash = 'ana'; route();
+    } catch (er) { m(fbErr(er)); btn.disabled = false; }
+  };
+  if ($('#gr')) $('#gr').onclick = async () => { const ep = $('#g-ep').value.trim(); if (!ep) return m('Önce e-posta adresinizi yazın.'); try { await A.fb.auth.sendPasswordResetEmail(ep); toast('Şifre sıfırlama e-postası gönderildi'); } catch (er) { m(fbErr(er)); } };
+};
+R.cikis = () => { history.replaceState(null, '', '#giris'); if (A.fb && A.user) A.fb.auth.signOut(); else route(); };
+R.yonetim = async () => {
+  if (!A.admin) return R.giris('yonetici');
+  V.innerHTML = band(`<h1>Yönetim paneli</h1><p class="mute">Kayıtlı öğretmen hesapları. Kapalı hesaplar Çanta'yı açamaz.</p>
+   <div class="row" style="margin:10px 0 16px"><input id="ya2" placeholder="Ad, okul ya da e-posta ara" style="max-width:340px"><b id="yn2"></b></div>
+   <div class="scroll"><table class="stack"><thead><tr><th>Ad soyad</th><th>Okul</th><th>E-posta</th><th>Kayıt</th><th>Durum</th></tr></thead><tbody id="yl2"><tr><td colspan="5">Yükleniyor…</td></tr></tbody></table></div>`);
+  let rows = [];
+  const draw = () => {
+    const q = norm($('#ya2').value), list = rows.filter(r => !q.trim() || norm(`${r.d.ad} ${r.d.okul} ${r.d.eposta}`).includes(q.trim()));
+    $('#yn2').textContent = `${rows.length} öğretmen · ${rows.filter(r => r.d.aktif !== false).length} aktif`;
+    $('#yl2').innerHTML = list.map(r => `<tr><td><b>${esc(r.d.ad)}</b></td><td>${esc(r.d.okul)}</td><td>${esc(r.d.eposta)}</td><td>${r.d.kayit?.toDate ? esc(r.d.kayit.toDate().toLocaleDateString('tr-TR')) : ''}</td><td><button class="tool ${r.d.aktif !== false ? 'on' : ''}" data-u="${esc(r.id)}">${r.d.aktif !== false ? 'Aktif' : 'Kapalı'}</button></td></tr>`).join('') || '<tr><td colspan="5" class="mute">Henüz kayıtlı öğretmen yok.</td></tr>';
+    $$('#yl2 [data-u]').forEach(b => b.onclick = async () => { const r = rows.find(x => x.id == b.dataset.u), v = r.d.aktif === false; b.disabled = true; try { await A.fb.db.doc('ogretmenler/' + r.id).update({ aktif: v }); r.d = { ...r.d, aktif: v }; draw(); } catch (e) { toast('Değiştirilemedi'); b.disabled = false; } });
+  };
+  try { const snap = await A.fb.db.collection('ogretmenler').orderBy('kayit', 'desc').get(); rows = snap.docs.map(d => ({ id: d.id, d: d.data() })); }
+  catch (e) { if ($('#yl2')) $('#yl2').innerHTML = `<tr><td colspan="5">Liste okunamadı: ${esc(e.message)}</td></tr>`; return; }
+  if (!$('#ya2')) return; $('#ya2').oninput = draw; draw();
+};
+/* returns true when it rendered a gate screen instead of the page */
+const GATE = p => {
+  if (A.mode == 'yukleniyor') { V.innerHTML = band('<h1>LEVENT ŞANLI T.T ÇANTAM</h1><p class="mute">Bağlanıyor…</p>'); return true; }
+  if (A.mode != 'firebase') return false;
+  if (p == 'giris' || p == 'cikis') return false;
+  if (!A.user) { R.giris(p == 'yonetim' ? 'yonetici' : 'ogretmen'); return true; }
+  if (!A.admin && A.prof && A.prof.aktif === false) { V.innerHTML = band('<h1>Hesabınız kapalı</h1><p>Hesabınız yönetici tarafından kapatılmış. Açılması için Levent Şanlı ile iletişime geçin.</p><a class="btn" href="#cikis">Çıkış yap</a>'); return true; }
+  return false;
+};
+
 /* ---------- router ---------- */
 const route = () => {
   if (R._clean) { R._clean(); R._clean = null; }
   V.oninput = V.onchange = null;
   const h = (location.hash || '#ana').slice(1), [p, a, b] = h.split('-');
-  const sec = { ana: 'ana', uniteler: 'unite', unite: 'unite', oyunlar: 'oyun', ogrenci: 'ogrenci', ogretmen: 'ogretmen' }[p] || (GAMES.some(g => g[0] == p) ? 'oyun' : APPS.some(g => g[0] == p) ? 'ogrenci' : 'ogretmen');
+  if (GATE(p)) { $$('#nav a').forEach(x => x.classList.remove('on')); return; }
+  const sec = { giris: 'x', cikis: 'x', yonetim: 'yonetim', ana: 'ana', uniteler: 'unite', unite: 'unite', oyunlar: 'oyun', ogrenci: 'ogrenci', ogretmen: 'ogretmen' }[p] || (GAMES.some(g => g[0] == p) ? 'oyun' : APPS.some(g => g[0] == p) ? 'ogrenci' : 'ogretmen');
   $$('#nav a').forEach(x => x.classList.toggle('on', x.dataset.s == sec));
   if (p == 'quiz' && a == 'tahta') R.quiz(null, null, true);
   else if (R[p] && p[0] != '_') R[p](a, b); else R.ana();
   window.scrollTo(0, 0);
 };
 addEventListener('hashchange', route); route();
+initAuth().then(() => { if (A.mode != 'firebase') route(); });
 }
