@@ -1,7 +1,13 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function yonetici() { return request.auth != null && request.auth.token.email == 'yonetici@ttcantam.app'; }
+    // Yönetici: yoneticiler/{uid} kaydı olan hesap. Bu kayıt yalnızca Firebase konsolundan açılır.
+    function yonetici() { return request.auth != null && exists(/databases/$(database)/documents/yoneticiler/$(request.auth.uid)); }
+
+    match /yoneticiler/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
 
     match /ogretmenler/{uid} {
       // Öğretmen kendi kaydını görür; yönetici hepsini görür.

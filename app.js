@@ -904,7 +904,8 @@ R.takip = () => {
 
 /* ---------- accounts: Firebase Authentication + Firestore ---------- */
 /* Yönetici hesabı Firebase konsolunda oluşturulur; şifre kodda tutulmaz. */
-const ADMIN_EMAIL = 'yonetici@ttcantam.app';
+/* Yönetici, Firestore'da yoneticiler/{uid} kaydı olan hesaptır (kayıt konsoldan elle açılır). */
+const isAdmin = async u => { try { return (await A.fb.db.doc('yoneticiler/' + u.uid).get()).exists; } catch (e) { return false; } };
 const A = { mode: 'yukleniyor', user: null, prof: null, admin: false, fb: null };
 const loadJS = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
 const FBV = '10.12.2';
@@ -919,7 +920,7 @@ const initAuth = async () => {
     const app = firebase.initializeApp(cfg); A.fb = { auth: app.auth(), db: app.firestore() };
     A.fb.auth.languageCode = 'tr';
     await new Promise(res => A.fb.auth.onAuthStateChanged(async u => {
-      A.user = u; A.admin = !!u && u.email == ADMIN_EMAIL; A.prof = null;
+      A.user = u; A.admin = !!u && await isAdmin(u); A.prof = null;
       if (u && !A.admin) { try { const d = await A.fb.db.doc('ogretmenler/' + u.uid).get(); A.prof = d.exists ? d.data() : null; } catch (e) {} }
       A.mode = 'firebase'; navUser(); res(); route();
     }));
@@ -943,11 +944,11 @@ R.giris = (tip) => {
    <div class="tabs" role="tablist"><button data-g="yonetici" class="${tip == 'yonetici' ? 'on' : ''}">Yönetici Girişi</button><button data-g="ogretmen" class="${tip == 'ogretmen' ? 'on' : ''}">Öğretmen Girişi</button><button data-g="kayit" class="${tip == 'kayit' ? 'on' : ''}">Hesap Oluştur</button></div>
    ${pre ? `<p class="out" style="margin-top:12px">Hesap sistemi Çanta'nın web sitesinde (Firebase) çalışır. Bu önizlemede giriş kapalıdır.</p><a class="btn" style="width:100%;margin-top:10px" href="#ana">Önizlemeye devam et</a>` :
    `<form id="gf" style="margin-top:6px">${tip == 'kayit' ? `<label for="g-ad">Ad soyad</label><input id="g-ad" required autocomplete="name"><label for="g-okul">Okul</label><input id="g-okul" required>` : ''}
-   ${tip != 'yonetici' ? `<label for="g-ep">E-posta</label><input id="g-ep" type="email" required autocomplete="email">` : ''}
+   <label for="g-ep">E-posta</label><input id="g-ep" type="email" required autocomplete="email">
    <label for="g-sf">Şifre</label><input id="g-sf" type="password" required minlength="6" autocomplete="${tip == 'kayit' ? 'new-password' : 'current-password'}">
    <p id="gm" class="small" style="color:var(--bad);min-height:1.4em;margin:8px 0"></p>
    <button class="btn" style="width:100%">${tip == 'yonetici' ? 'Yönetici olarak gir' : tip == 'kayit' ? 'Hesabımı oluştur' : 'Giriş yap'}</button>
-   ${tip == 'ogretmen' ? '<button type="button" class="btn alt sm" id="gr" style="margin-top:10px">Şifremi unuttum</button>' : ''}</form>`}
+   ${tip != 'kayit' ? '<button type="button" class="btn alt sm" id="gr" style="margin-top:10px">Şifremi unuttum</button>' : ''}</form>`}
   </div></section>`;
   $$('[data-g]').forEach(b => b.onclick = () => R.giris(b.dataset.g));
   if (pre) return;
@@ -955,7 +956,11 @@ R.giris = (tip) => {
   $('#gf').onsubmit = async e => {
     e.preventDefault(); m(''); const sf = $('#g-sf').value, btn = $('#gf .btn'); btn.disabled = true;
     try {
-      if (tip == 'yonetici') await A.fb.auth.signInWithEmailAndPassword(ADMIN_EMAIL, sf);
+      if (tip == 'yonetici') {
+        const c = await A.fb.auth.signInWithEmailAndPassword($('#g-ep').value.trim(), sf);
+        if (!(await isAdmin(c.user))) { await A.fb.auth.signOut(); history.replaceState(null, '', '#giris-yonetici'); R.giris('yonetici'); $('#gm').textContent = 'Bu hesap yönetici değil. Öğretmen hesabıysa Öğretmen Girişi sekmesini kullanın.'; return; }
+        A.admin = true; navUser();
+      }
       else if (tip == 'ogretmen') await A.fb.auth.signInWithEmailAndPassword($('#g-ep').value.trim(), sf);
       else {
         const ad = $('#g-ad').value.trim(), okul = $('#g-okul').value.trim(), ep = $('#g-ep').value.trim();
