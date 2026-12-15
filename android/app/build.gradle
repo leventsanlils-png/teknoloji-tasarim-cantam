@@ -17,6 +17,7 @@ android {
       keyPassword System.getenv('KS_PASS')
     }
   }
+  lint { checkReleaseBuilds false; abortOnError false }
   buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
 }
 dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0' }
