@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tasarım Atölyesi Oyunu · T.T ÇANTAM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: neşeli sınıf atölyesi, oyun konsolu kadar canlı ama ders kitabı kadar net
+   IDEA: Tinkercad çalışma düzlemi + devre kartı: mavi ızgara üstünde renkli temel şekiller
+   PICTURE: her bölümün oyun alanı resmin kendisi; girişte delikli küp + devre izleri
+   COLOUR and TYPE: Tinkercad mavisi baskın, kırmızı/turuncu/yeşil şekil renkleri; Baloo 2 + Nunito
+   LAYOUT: üst bant + sekmeler, altında tek oyun alanı; 600px altında tek sütun */
+:root{color-scheme:light dark;--bg:light-dark(#f4f8ff,#0f141f);--card:light-dark(#fff,#19202f);--ink:light-dark(#13203a,#e9eefb);--mut:light-dark(#55627d,#9fabc4);--line:light-dark(#d5e1f5,#2b3650);--blue:#1d5fd8;--blue2:light-dark(#e3edff,#1b2a4a);--red:#e5443a;--or:#f39a17;--grn:#1f9d55;--yel:#f5c518;--pur:#8a4fd8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:8px 14px;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+input,select{font:inherit;font-size:16px;min-height:44px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--card);color:var(--ink);width:100%}
+.band{padding:clamp(18px,3vw,40px) max(4vw,14px)}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{background:var(--blue);color:#fff;font-weight:800}.btn.alt{background:var(--blue2);color:var(--ink)}.btn.g{background:var(--grn)}.btn.r{background:var(--red)}
+.cardx{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px}
+.mut{color:var(--mut)}.hid{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* T.T ÇANTAM teması: sarı #ffc21a / siyah */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#0b0b0c;--card:#151516;--ink:#f5f5f5;--mut:#a1a1a6;--line:#2c2c2e;--blue:#ffc21a;--blue2:#1d1d1f}
+.top{background:#0b0b0c!important;color:#f5f5f5!important;border-bottom:1px solid #ffc21a66}
+.btn{color:#111}.btn.alt{color:#f5f5f5}.btn.g,.btn.r{color:#fff}
+.score{background:#ffc21a!important;color:#111!important}
+.lvl button.on{background:#ffc21a;color:#111}.tb button.on{color:#111}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);color:#fff;padding:14px max(4vw,14px) 0}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.top h1{font-size:clamp(26px,4vw,40px);flex:1 1 260px}
+.top h1 small{display:block;font:700 15px Nunito,sans-serif;opacity:.85;margin-top:4px}
+.score{background:#fff;color:var(--blue);border-radius:999px;padding:6px 16px;font:800 18px "Baloo 2",sans-serif;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.score.pop{animation:pop .5s}@keyframes pop{50%{transform:scale(1.25)}}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+nav a{color:#fff;text-decoration:none;font-weight:800;padding:10px 14px;border-radius:12px 12px 0 0;background:rgba(255,255,255,.14);min-height:44px;display:flex;align-items:center}
+nav a.on{background:var(--bg);color:var(--ink)}
+.lvl{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.16);border-radius:999px;padding:4px 4px 4px 12px;font-weight:800;font-size:14px}
+.lvl button{min-height:38px;border-radius:999px;background:none;color:#fff;font-weight:800;padding:6px 12px}
+.lvl button.on{background:#fff;color:var(--blue)}
+.tag{font-size:11px;font-weight:800;padding:1px 7px;border-radius:99px;background:var(--c,#888);color:#fff;margin-left:4px;vertical-align:middle}
+</style>
+<header class="top">
+ <div class="wrap">
+  <h1>Tasarım Atölyesi<small>8. sınıf Teknoloji ve Tasarım · 3B tasarım ve akıllı ürünler</small></h1>
+  <div class="score" id="score" title="Toplam yıldız"><svg width="22" height="22" viewBox="0 0 24 24"><path fill="#f5c518" stroke="#c99a00" d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z"/></svg><span id="stars">0</span></div>
+  <div class="lvl" id="lvl" role="group" aria-label="Seviye">Seviye<button data-l="1">Temel</button><button data-l="2">Gelişen</button><button data-l="3">İleri</button></div>
+ </div>
+ <nav class="wrap" id="nav">
+  <a href="#giris" data-v="giris">Ana sayfa</a><a href="#atolye" data-v="atolye">3B Atölye</a><a href="#lab" data-v="lab">Akıllı Ürün Lab</a><a href="#sensor" data-v="sensor">Sensör Dedektifi</a><a href="#gorunus" data-v="gorunus">Görünüş</a><a href="#parca" data-v="parca">Parça Avcısı</a><a href="#sirala" data-v="sirala">Sırala</a><a href="#yarisma" data-v="yarisma">Bilgi Yarışması</a>
+ </nav>
+</header>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center}
+.hero h2{font-size:clamp(30px,4.4vw,50px)}
+.hero p{max-width:60ch;font-size:17px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:22px}
+.mode{display:block;text-decoration:none;color:inherit;border-top:8px solid var(--c)}
+.mode:hover{transform:translateY(-3px)}.mode{transition:transform .2s}
+.mode h3{font-size:24px;margin-bottom:4px}
+.kaz{margin-top:22px}.kaz li{margin:4px 0}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+</style>
+<main>
+<section class="band" data-view="giris"><div class="wrap">
+ <div class="hero">
+  <div>
+   <h2>Tasarla, parçaları tanı, akıllı ürününü kur</h2>
+   <p>Beş oyunla ünitenin ana konularını tekrar edeceksiniz: Tinkercad mantığıyla 3B tasarım, akıllı ürünlerin parçaları ve çalışma prensipleri, inovatif ürün ve tanıtım. Her doğru cevap yıldız kazandırır.</p>
+   <a class="btn" href="#atolye" style="display:inline-flex;align-items:center;text-decoration:none;border-radius:12px;padding:10px 18px">Atölyeye gir</a>
+  </div>
+  <svg viewBox="0 0 520 330" role="img" aria-label="Çalışma düzlemi üstünde delikli küp ve devre kartı">
+   <defs><pattern id="gr" width="26" height="15" patternUnits="userSpaceOnUse" patternTransform="skewX(-50)"><path d="M0 0H26M0 0V15" stroke="#7aa6e6" stroke-width="1" fill="none"/></pattern></defs>
+   <path d="M30 250 L250 320 L500 230 L280 170Z" fill="#cfe0fa"/><path d="M30 250 L250 320 L500 230 L280 170Z" fill="url(#gr)" opacity=".7"/>
+   <g transform="translate(190 70)">
+    <path d="M0 60 L90 90 L90 200 L0 170Z" fill="#c9302a"/><path d="M90 90 L190 55 L190 165 L90 200Z" fill="#e5443a"/><path d="M0 60 L100 25 L190 55 L90 90Z" fill="#f2706a"/>
+    <ellipse cx="95" cy="58" rx="40" ry="16" fill="#7a1612"/><path d="M58 58a37 14 0 0 0 74 0" fill="#5c0f0c"/>
+    <ellipse cx="140" cy="128" rx="18" ry="26" fill="#7a1612" transform="rotate(-18 140 128)"/>
+   </g>
+   <g stroke="#1f9d55" stroke-width="4" fill="none" stroke-linecap="round"><path d="M40 70h60l20 20h40"/><path d="M40 110h40"/><path d="M420 80h-40l-20 20h-30"/><path d="M460 130h-70"/></g>
+   <g fill="#1f9d55"><circle cx="40" cy="70" r="7"/><circle cx="40" cy="110" r="7"/><circle cx="420" cy="80" r="7"/><circle cx="460" cy="130" r="7"/></g>
+   <rect x="400" y="160" width="62" height="62" rx="8" fill="#13203a"/><text x="431" y="197" fill="#fff" font-size="14" font-family="Nunito" font-weight="800" text-anchor="middle">İŞLEMCİ</text>
+   <g transform="translate(64 168)"><rect width="56" height="56" rx="10" fill="#1d5fd8"/><path d="M14 28a14 14 0 0 1 28 0M20 28a8 8 0 0 1 16 0" stroke="#fff" stroke-width="4" fill="none"/><circle cx="28" cy="34" r="4" fill="#fff"/></g>
+  </svg>
+ </div>
+ <div class="modes">
+  <a class="cardx mode" href="#atolye" style="--c:var(--red)"><h3>3B Atölye</h3><span class="mut">Kutu, silindir, katı ve delikle görevleri tamamla: delikli küp, telefon standı, kalemlik, koltuk.</span></a>
+  <a class="cardx mode" href="#lab" style="--c:var(--grn)"><h3>Akıllı Ürün Lab</h3><span class="mut">Algıla, işle, tepki ver: doğru sensör, işlemci, çıkış ve enerji parçalarını seç; markanı oluştur.</span></a>
+  <a class="cardx mode" href="#sensor" style="--c:var(--yel)"><h3>Sensör Dedektifi</h3><span class="mut">Sensörlü devreyi çalıştır (LDR, PIR, termistör…), sonra günlük hayattaki durumu doğru sensörle eşleştir.</span></a>
+  <a class="cardx mode" href="#gorunus" style="--c:#0aa5a5"><h3>Görünüş</h3><span class="mut">Perspektif çizimi incele, ön, üst ve yan görünüşü bul.</span></a>
+  <a class="cardx mode" href="#parca" style="--c:var(--or)"><h3>Parça Avcısı</h3><span class="mut">Telefon, araba, televizyon, dron, kumanda, akıllı saat ve gözlüğün parçalarını görevlerinden bul.</span></a>
+  <a class="cardx mode" href="#sirala" style="--c:var(--pur)"><h3>Sırala</h3><span class="mut">Tasarım sürecini ve cihazların çalışma prensibini doğru sıraya koy.</span></a>
+  <a class="cardx mode" href="#yarisma" style="--c:var(--blue)"><h3>Bilgi Yarışması</h3><span class="mut">Akıllı tahtada iki kişilik düello: süreye karşı, aynı soruya aynı anda cevap ver.</span></a>
+ </div>
+ <style>.lvt{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px}.lvt th,.lvt td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}.lvt th{font-family:"Baloo 2",sans-serif;font-size:16px}</style>
+ <details class="cardx kaz" open><summary><b>Farklılaştırma: seviyeler ne değiştirir?</b> <span class="mut">Seviyeyi üstteki Temel / Gelişen / İleri düğmesiyle seçin.</span></summary>
+  <table class="lvt stack"><thead><tr><th>Oyun</th><th>Temel</th><th>Gelişen</th><th>İleri</th></tr></thead><tbody>
+   <tr><td>3B Atölye</td><td>Delikli küp, şarj deliği</td><td>+ telefon standı, kalemlik</td><td>+ koltuk, orta sehpa, özgün ürün (problemden tasarıma)</td></tr>
+   <tr><td>Akıllı Ürün Lab</td><td>Parça kutusu yalnızca seçili kutuya uyan türü gösterir; hatalar tek tek açıklanır</td><td>Tüm parçalar karışık; hatalar tek tek açıklanır</td><td>Tüm parçalar; yalnızca doğru sayısı söylenir</td></tr>
+   <tr><td>Sensör Dedektifi</td><td>Günlük hayattaki temel sensörler, 3 seçenek</td><td>+ ses, nabız, yakınlık, ortam ışığı; 4 seçenek</td><td>+ Hall, jiroskop, jeomanyetik, barometre, radar; 4 seçenek</td></tr>
+   <tr><td>Görünüş</td><td>2×2 cisim, ön ve üst görünüş, 3 seçenek</td><td>3×3 cisim, ön/üst/yan, 4 seçenek</td><td>3×3, 3 kat yükseklik, 4 seçenek</td></tr>
+   <tr><td>Parça Avcısı</td><td>Görevden parçayı bul, 3 seçenek</td><td>4 seçenek</td><td>Ters yön: parçadan görevi bul</td></tr>
+   <tr><td>Sırala</td><td>İlk kart yerinde verilir</td><td>Tüm kartlar karışık</td><td>Araya bu sürece ait olmayan bir kart karışır</td></tr>
+   <tr><td>Bilgi Yarışması</td><td>Kolay sorular, 3 seçenek, 25 sn</td><td>Orta sorular, 4 seçenek, 18 sn</td><td>Zor sorular, 4 seçenek, 12 sn</td></tr>
+  </tbody></table>
+ </details>
+ <details class="cardx kaz"><summary><b>Pekiştirilen konular</b></summary>
+  <ul>
+   <li>Tinkercad'in temel mantığı: basit geometrik şekilleri birleştirerek özgün ürün tasarlama</li>
+   <li>Katı ve delik; boyutlandırma, taşıma, döndürme, hizalama, gruplama (Ctrl+G); farklı açılardan inceleme</li>
+   <li>Tasarımda ölçü: iyi tasarım = estetik + işlev + uygun ölçü; telefon standı 15°–30°, koltuk sırtlığı 5°–15°</li>
+   <li>Akıllı ürünlerin temel parçaları ve çalışma prensipleri (algılama → işleme → sonuç → bağlantı)</li>
+   <li>Üç boyut (en, boy, derinlik; x, y, z), perspektif çizim ve üç görünüş (ön, üst, yan)</li>
+   <li>Bilgisayar destekli tasarım programları (SketchUp, SolidWorks, AutoCAD, CATIA, Blender, Maya, 3Ds Max) ve 3B yazıcılar</li>
+   <li>Sensörler (algılayıcılar, duyargalar), çeşitleri, çalışma prensibi (sensör → devre/röle → motor, lamba, alarm) ve kullanım alanları</li>
+   <li>İnovatif ürün, kurumsal kimlik (logo, renk, slogan) ve tanıtım</li>
+  </ul>
+ </details>
+</div></section>
+
+<style>
+.atl{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr);gap:16px}
+.stage{position:relative;height:clamp(340px,58vh,600px);border-radius:18px;overflow:hidden;border:2px solid var(--line);background:#e9f1fb;touch-action:none}
+.stage canvas{display:block;width:100%;height:100%}
+.tb{position:absolute;left:8px;top:8px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 16px)}
+.tb button{background:rgba(255,255,255,.92);color:#13203a;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.tb button.on{background:var(--blue);color:#fff}
+.zoom{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}
+.zoom button{background:#fff;color:#13203a;width:44px;font-size:22px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.hint3{position:absolute;left:10px;bottom:10px;background:rgba(19,32,58,.8);color:#fff;font-size:13px;padding:4px 10px;border-radius:8px;max-width:70%}
+.shapes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.shapes button{background:var(--blue2);display:flex;flex-direction:column;align-items:center;font-size:13px;font-weight:800;padding:6px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;margin-top:10px}
+.fields label{font-size:13px;font-weight:800;color:var(--mut)}
+.seg{display:flex;gap:6px;margin-top:10px}.seg button{flex:1;background:var(--blue2);font-weight:800}
+.seg button.on.k{background:var(--red);color:#fff}.seg button.on.d{background:#7d8799;color:#fff}
+.sw{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.sw button{width:36px;min-height:36px;padding:0;border-radius:50%;border:3px solid transparent}.sw button.on{border-color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.acts button{flex:1 1 30%}
+.mis{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.mis button{background:var(--blue2);font-weight:800;font-size:14px}.mis button.on{background:var(--or);color:#13203a}.mis button.ok::after{content:" ✓"}
+.steps{list-style:none;padding:0;margin:8px 0}.steps li{padding:8px 10px 8px 38px;border-radius:10px;position:relative;margin:4px 0;background:var(--blue2)}
+.steps li::before{content:"";position:absolute;left:10px;top:11px;width:18px;height:18px;border-radius:50%;border:3px solid var(--mut)}
+.steps li.ok{background:color-mix(in srgb,var(--grn) 18%,var(--card))}.steps li.ok::before{background:var(--grn);border-color:var(--grn)}
+.side h3{font-size:20px;margin:14px 0 6px}.side h3:first-child{margin-top:0}
+@media(max-width:860px){.atl{grid-template-columns:1fr}}
+</style>
+<section class="band hid" data-view="atolye"><div class="wrap">
+ <h2 style="font-size:clamp(28px,3.6vw,40px)">3B Atölye</h2>
+ <p class="mut" style="margin:6px 0 14px">Bir görev seç, şekil ekle, ölçülerini ayarla. Şekle dokun ve sürükle: taşınır. Boşluğu sürükle: görünüm döner. Delikler Tinkercad'deki gibi saydam gri görünür; gerçek programda Ctrl+G ile gruplayınca katıdan çıkarılır.</p>
+ <div class="atl">
+  <div>
+   <div class="stage" id="stage">
+    <div class="tb"><button data-cv="per" class="on">Perspektif</button><button data-cv="on">Ön</button><button data-cv="yan">Yan</button><button data-cv="ust">Üst</button></div>
+    <div class="zoom"><button id="zin" aria-label="Yakınlaştır">+</button><button id="zout" aria-label="Uzaklaştır">−</button></div>
+    <div class="hint3" id="hint3">Çalışma düzlemi 200 × 200 mm</div>
+   </div>
+   <div class="cardx" style="margin-top:12px">
+    <h3 style="font-size:20px">Görev</h3>
+    <div class="mis" id="misList"></div>
+    <div id="probBox" class="hid"><label for="misProb" style="font-weight:800;font-size:14px">Problemim ve ürünüm</label><input id="misProb" maxlength="120" placeholder="Örnek: Kulaklığım masada kayboluyor, kulaklık askısı tasarlıyorum"></div>
+    <ol class="steps" id="misSteps"></ol>
+    <p class="mut" id="misTip" style="margin:0;font-size:14px"></p>
+   </div>
+  </div>
+  <div class="cardx side">
+   <h3>Temel şekiller</h3>
+   <div class="shapes" id="shapes"></div>
+   <h3>Seçili şekil</h3>
+   <div id="noSel" class="mut">Bir şekle dokun ya da yeni şekil ekle.</div>
+   <div id="selBox" class="hid">
+    <div class="seg"><button class="k" data-h="0">Katı</button><button class="d" data-h="1">Delik</button></div>
+    <div class="fields" id="fields"></div>
+    <p class="mut" style="font-size:13px;margin:6px 0 0" id="cylNote">Silindirde Uzunluk = Genişlik = çap. Yarıçap 6 → çap 12.</p>
+    <div class="sw" id="sw"></div>
+    <div class="acts"><button class="btn alt" id="bCopy">Kopyala</button><button class="btn alt" id="bAlign">Ortala</button><button class="btn r" id="bDel">Sil</button></div>
+   </div>
+   <div class="acts" style="margin-top:16px"><button class="btn alt" id="bUndo">Geri al</button><button class="btn alt" id="bClear">Düzlemi temizle</button></div>
+   <p class="mut" style="font-size:13px">Klavye: Delete sil, Ctrl+D kopyala, Ctrl+Z geri al, ok tuşları 1 mm taşı.</p>
+  </div>
+ </div>
+</div></section>
+
+<style>
+.labg{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
+.need{font-size:18px;font-weight:800;margin:6px 0 12px}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;position:relative}
+.slot{border:3px dashed var(--line);border-radius:16px;padding:10px;min-height:96px;background:var(--card);text-align:left;display:flex;flex-direction:column;gap:4px;position:relative}
+.slot b{font:800 15px "Baloo 2",sans-serif;color:var(--c)}
+.slot span{font-weight:800}
+.slot.act{border-style:solid;border-color:var(--or);box-shadow:0 0 0 4px color-mix(in srgb,var(--or) 25%,transparent)}
+.slot.ok{border:3px solid var(--grn);background:color-mix(in srgb,var(--grn) 12%,var(--card))}.slot.no{border:3px solid var(--red);background:color-mix(in srgb,var(--red) 10%,var(--card))}
+.flow .slot:not(:last-child)::after{content:"➜";position:absolute;right:-20px;top:36px;font-size:18px;color:var(--mut)}
+.flow2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.pal{display:flex;flex-wrap:wrap;gap:6px}.pal button{background:var(--blue2);font-weight:700;font-size:14px;text-align:left}
+.pal button:hover{background:color-mix(in srgb,var(--or) 30%,var(--blue2))}
+.fb{margin-top:12px;padding:12px;border-radius:12px;background:var(--blue2)}
+.brand{border-radius:18px;padding:22px;color:#fff;margin-top:12px;display:flex;gap:16px;align-items:center}
+.brand .lg{width:74px;height:74px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
+.brand h3{font-size:30px}.brand p{margin:4px 0 0;font-weight:700}
+@media(max-width:760px){.labg{grid-template-columns:1fr}.flow{grid-template-columns:1fr;gap:16px}.flow .slot:not(:last-child)::after{content:"⬇";right:auto;left:50%;top:auto;bottom:-20px}}
+</style>
+<section class="band hid" data-view="lab"><div class="wrap">
+ <h2 style="font-size:clamp(28px,3.6vw,40px)">Akıllı Ürün Laboratuvarı</h2>
+ <p class="mut" style="margin:6px 0 10px">Akıllı ürünler çevreden bilgi <b>algılar</b>, işlemci bu bilgiyi <b>işler</b>, ürün bir <b>tepki</b> verir; hepsi için <b>enerji</b> gerekir. Kutucuğa dokun, sonra sağdan parçayı seç.</p>
+ <div class="mis" id="labList"></div>
+ <div class="labg">
+  <div>
+   <div class="need" id="labNeed"></div>
+   <div class="flow" id="flow1"></div>
+   <div class="flow2" id="flow2"></div>
+   <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn g" id="labCheck">Kontrol et</button><button class="btn alt" id="labReset">Temizle</button><button class="btn alt" id="labNext">Sonraki ürün</button></div>
+   <div class="fb hid" id="labFb"></div>
+   <div id="brandBox" class="cardx hid" style="margin-top:12px">
+    <h3 style="font-size:22px">Ürününü tanıt: marka kimliği</h3>
+    <div class="fields"><div><label for="bName">Marka adı</label><input id="bName" maxlength="20" placeholder="Örnek: SuluSaksı"></div><div><label for="bSlogan">Slogan</label><input id="bSlogan" maxlength="40" placeholder="Kısa ve akılda kalıcı"></div></div>
+    <div class="sw" id="bCol"></div>
+    <div class="brand" id="brand"><div class="lg" id="bLogo"></div><div><h3 id="bN"></h3><p id="bS"></p><p id="bP" style="opacity:.85;font-weight:400"></p></div></div>
+   </div>
+  </div>
+  <div class="cardx"><h3 style="font-size:20px;margin-bottom:8px">Parça kutusu</h3><div class="pal" id="pal"></div></div>
+ </div>
+</div></section>
+
+<style>
+.qcard{max-width:820px}
+.qtop{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-weight:800;color:var(--mut)}
+.qtext{font:800 clamp(22px,3vw,30px)/1.2 "Baloo 2",sans-serif;margin:14px 0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts button{background:var(--blue2);font-weight:800;text-align:left;padding:12px 14px;font-size:17px}
+.opts button.ok{background:var(--grn);color:#fff}.opts button.no{background:var(--red);color:#fff}
+.bar{height:10px;background:var(--blue2);border-radius:99px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--or);transition:width .3s}
+.teams{display:flex;gap:10px;margin:10px 0;flex-wrap:wrap}.team{flex:1 1 140px;border-radius:14px;padding:10px 14px;font:800 20px "Baloo 2",sans-serif;color:#fff}
+.team.dim{opacity:.4}
+@media(max-width:600px){.opts{grid-template-columns:1fr}}
+</style>
+<style>
+.sens{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+.circ{background:light-dark(#fffdf3,#1d1a10);border:2px solid var(--line);border-radius:18px;padding:10px}
+.circ svg{width:100%;height:auto;display:block}
+.wire{stroke:#7a8599;stroke-width:5;fill:none;stroke-linecap:round;transition:stroke .3s}
+.on .wire{stroke:var(--or)}
+.spin{transform-origin:540px 120px}.on .spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.wave{opacity:0}.on .wave{opacity:1;animation:bl .6s infinite alternate}@keyframes bl{to{opacity:.2}}
+.big{font-size:18px;font-weight:800;margin:8px 0}
+@media(max-width:820px){.sens{grid-template-columns:1fr}}
+</style>
+<section class="band hid" data-view="sensor"><div class="wrap">
+ <h2 style="font-size:clamp(28px,3.6vw,40px)">Sensör Dedektifi</h2>
+ <p class="mut" style="margin:6px 0 12px">Sensörler (algılayıcılar, duyargalar) sıcaklık, ışık, uzaklık, ses gibi fiziksel değişiklikleri algılar. Değişikliği hissedince küçük bir devreyi çalıştırır; röle de bağlı olan motoru, ampulü ya da alarmı çalıştırır.</p>
+ <div class="sens">
+  <div class="circ" id="circ"></div>
+  <div class="cardx">
+   <h3 style="font-size:20px">1. Sensör seç</h3><div class="mis" id="cSens"></div>
+   <h3 style="font-size:20px">2. Çıkış seç</h3><div class="mis" id="cOut"></div>
+   <h3 style="font-size:20px">3. Ortamı değiştir</h3><div class="mis" id="cEnv"></div>
+   <p class="big" id="cMsg"></p>
+  </div>
+ </div>
+ <h3 style="font-size:26px;margin:26px 0 8px">Hangi sensör?</h3>
+ <div class="cardx qcard" id="sq"></div>
+</div></section>
+
+<style>
+.gv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:start}
+.iso{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px}.iso svg{width:100%;height:auto;max-height:360px;display:block}
+.vopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vopts button{background:var(--blue2);padding:10px;display:flex;justify-content:center;align-items:center;min-height:120px;border:3px solid transparent}
+.vopts button.ok{border-color:var(--grn);background:color-mix(in srgb,var(--grn) 18%,var(--card))}.vopts button.no{border-color:var(--red)}
+.vopts svg{max-width:100%;height:auto}
+@media(max-width:720px){.gv{grid-template-columns:1fr}}
+</style>
+<section class="band hid" data-view="gorunus"><div class="wrap">
+ <h2 style="font-size:clamp(28px,3.6vw,40px)">Görünüş</h2>
+ <p class="mut" style="margin:6px 0 12px">Perspektif çizim, iki boyutlu kâğıda üç boyutlu etki kazandırır. Üç boyutlu cismin en, boy ve derinliği vardır (x, y, z). Teknik resimde cisim ön, üst ve yan görünüşleriyle çizilir. Ok, cisme hangi yönden bakacağını gösterir.</p>
+ <div class="gv"><div class="iso" id="iso"></div><div class="cardx" id="gq"></div></div>
+</div></section>
+
+<section class="band hid" data-view="parca"><div class="wrap">
+ <h2 style="font-size:clamp(28px,3.6vw,40px)">Parça Avcısı</h2>
+ <p class="mut" style="margin:6px 0 10px">Görevi okunan parçanın adını bul. Bir cihaz seç ya da hepsini karıştır.</p>
+ <div class="mis" id="devList"></div>
+ <div class="cardx qcard" id="pq"></div>
+</div></section>
+
+<style>
+.ord{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.ord button{display:flex;gap:10px;align-items:center;text-align:left;background:var(--card);border:2px dashed var(--line);font-weight:700}
+.ord button i{font:800 18px "Baloo 2",sans-serif;font-style:normal;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--blue2);flex:none}
+.ord button.f{border-style:solid;border-color:var(--pur)}.ord button.ok{border-color:var(--grn);background:color-mix(in srgb,var(--grn) 14%,var(--card))}.ord button.no{border-color:var(--red)}
+.pool{display:flex;flex-wrap:wrap;gap:8px}.pool button{background:var(--pur);color:#fff;font-weight:700;text-align:left}
+</style>
+<section class="band hid" data-view="sirala"><div class="wrap">
+ <h2 style="font-size:clamp(28px,3.6vw,40px)">Sırala</h2>
+ <p class="mut" style="margin:6px 0 10px">Aşağıdaki kartlara sırayla dokun. Yanlış yere koyduğun kartı geri almak için kutudaki karta dokun.</p>
+ <div class="mis" id="setList"></div>
+ <div class="cardx qcard">
+  <h3 id="setTitle" style="font-size:24px"></h3>
+  <div class="ord" id="ord"></div>
+  <div class="pool" id="pool"></div>
+  <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn g" id="ordCheck">Kontrol et</button><button class="btn alt" id="ordReset">Karıştır</button></div>
+  <div class="fb hid" id="ordFb"></div>
+ </div>
+</div></section>
+
+<style>
+#qwrap{background:var(--bg)}
+#qwrap:fullscreen{padding:16px;overflow:auto}
+.duel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.pl{border-radius:20px;padding:14px;border:4px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--card));display:flex;flex-direction:column;gap:10px}
+.pl header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pl header input{max-width:180px;font-weight:800;border-color:var(--c)}
+.pts{font:800 clamp(30px,4vw,48px)/1 "Baloo 2",sans-serif;color:var(--c)}
+.pl .opts{grid-template-columns:1fr}
+.pl .opts button{font-size:clamp(16px,1.8vw,22px);min-height:58px;touch-action:manipulation}
+.pl.lock .opts button:not(.ok):not(.no){opacity:.4}
+.pl .st{font-weight:800;min-height:1.5em}
+.qhead{text-align:center;margin-bottom:12px}
+.qhead .qtext{margin:8px auto;max-width:900px}
+.clock{display:flex;align-items:center;justify-content:center;gap:12px;font:800 22px "Baloo 2",sans-serif}
+.clock .bar{flex:1;max-width:520px;height:16px;margin:0}.clock .bar i{background:var(--grn);transition:width .1s linear}
+.clock .bar i.warn{background:var(--red)}
+.qctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+@media(max-width:700px){.duel{grid-template-columns:1fr}}
+</style>
+<section class="band hid" data-view="yarisma"><div class="wrap">
+ <h2 style="font-size:clamp(28px,3.6vw,40px)">Bilgi Yarışması</h2>
+ <p class="mut" style="margin:6px 0 10px">Düello modunda iki öğrenci tahtanın iki yanında durur. Soru ortada çıkar, herkes kendi tarafındaki seçeneğe dokunur. Doğru cevap 10 puan ve kalan her saniye için 1 bonus puan kazandırır. İlk doğru cevap +3 hız bonusu alır. Yanlış cevap veren o soruda kilitlenir ve 3 puan kaybeder. Süre bitince doğru cevap gösterilir.</p>
+ <div class="mis" id="qMode"><button data-m="2" class="on">2 kişilik düello</button><button data-m="1">Tek oyuncu</button></div>
+ <div class="mis" id="qTopic"><button data-t="hepsi" class="on">Tüm konular</button><button data-t="3b">3B tasarım</button><button data-t="akilli">Akıllı ürünler</button><button data-t="sensor">Sensörler</button><button data-t="tanitim">İnovatif ürün ve tanıtım</button></div>
+ <div class="mis" id="qLen"><button data-n="10" class="on">10 soru</button><button data-n="15">15 soru</button><button data-n="20">20 soru</button></div>
+ <div id="qwrap"><div id="qz"></div></div>
+</div></section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+let stars=store('tt_stars')||0;
+const starEl=$('#stars'),scoreEl=$('#score');starEl.textContent=stars;
+function addStars(n){stars+=n;store('tt_stars',stars);starEl.textContent=stars;scoreEl.classList.remove('pop');void scoreEl.offsetWidth;scoreEl.classList.add('pop')}
+let LV=store('tt_lv')||2;const LVN=['','Temel','Gelişen','İleri'],LVC=['','#1f9d55','#f39a17','#e5443a'];
+const lvTag=l=>`<span class="tag" style="--c:${LVC[l]}">${LVN[l]}</span>`;
+function paintLv(){$$('#lvl button').forEach(b=>b.classList.toggle('on',+b.dataset.l===LV))}
+$('#lvl').onclick=e=>{const b=e.target.closest('button');if(!b)return;LV=+b.dataset.l;store('tt_lv',LV);paintLv();refreshAll()};
+function chips(el,items,cur,fn){el.innerHTML=items.map((t,i)=>`<button data-i="${i}" class="${i===cur?'on':''}">${esc(t)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b)fn(+b.dataset.i)}}
+
+/* ---------- DATA: akıllı ürünler (PDF: Akıllı Ürünlerin Temel Parçaları) ---------- */
+const DEV=[
+{ad:'Cep telefonu',p:[['Kamera','Çevredeki görüntüyü algılar, fotoğraf veya video çeker.'],['Mikrofon','Çevredeki sesi algılar ve kaydeder.'],['Anten','Mobil şebeke, Wi-Fi ve Bluetooth gibi kablosuz bağlantıları sağlar.'],['İşlemci','Telefonun ana beynidir; tüm işlemleri yapar, uygulamaları çalıştırır.'],['Hoparlör','Müzik, arama gibi sesleri bize iletir.'],['Bellek (RAM)','Uygulama ve verileri geçici olarak saklar.'],['Ekran modülü','Görüntüyü gösterir ve dokunmayı algılar.'],['Depolama','Fotoğraf, video, uygulama ve dosyaları uzun süre saklar.'],['Pil (batarya)','Enerji sağlar; şarj edilerek tekrar kullanılır.'],['Titreşim motoru','Arama, bildirim gibi durumlarda titreşim oluşturur.'],['Şarj girişi (USB-C)','Şarj etmek ve veri aktarmak için kullanılır.'],['Alt mikrofon','Görüşme sırasında sesimizi karşı tarafa iletir.']],
+ a:['Ekrana dokununca bilgi sensörlerle işleme gider','İşlemci bilgiyi işler ve ilgili uygulamayı çalıştırır','Gerekirse anten ile internetten veri alınır veya gönderilir','Tüm işlemler için enerji pilden sağlanır','Sonuç ekranda görüntü veya hoparlörde ses olarak bize ulaşır']},
+{ad:'Araba',p:[['Yakıt deposu','Yakıtı depolar.'],['Koltuklar','Sürücü ve yolcuların güvenli ve rahat yolculuk etmesini sağlar.'],['Direksiyon','Arabanın yönünü değiştirmeyi sağlar.'],['Gösterge paneli','Hız, yakıt, motor sıcaklığı gibi bilgileri gösterir.'],['Aynalar','Arkayı ve yanları görmeyi sağlar.'],['Motor','Yakıtı enerjiye dönüştürür ve arabanın hareketini sağlar.'],['Soğutma sistemi','Motorun fazla ısınmasını önler.'],['Tekerlekler','Arabanın hareket etmesini sağlar.'],['Akü','Elektrik enerjisi sağlar.'],['Şanzıman','Motorun gücünü tekerleklere iletir.'],['Fren sistemi','Arabanın yavaşlamasını ve durmasını sağlar.'],['Radyatör','Motorun ısısını düşürür.']],
+ a:['Yakıt depoda saklanır','Yakıt motor içinde yanarak enerji oluşturur','Oluşan enerji şanzıman ile tekerleklere iletilir','Tekerlekler dönerek arabanın hareket etmesini sağlar','Sürücü direksiyon, fren ve gaz pedalı ile hızı ve yönü kontrol eder']},
+{ad:'Televizyon',p:[['Ekran paneli (LCD/LED/OLED)','Gelen bilgiyi görüntüye dönüştürür.'],['T-Con kartı','Ana karttan gelen bilgileri ekrana iletir.'],['Ana kart (işlemci)','Gelen sinyalleri işler, uygulamaları çalıştırır.'],['Hoparlör','Ses sinyallerini duymamızı sağlar.'],['Bağlantı girişleri','HDMI, USB, anten gibi kabloların takıldığı yerlerdir.'],['Soğutucu (heatsink)','Parçaların çok ısınmasını önler.'],['Güç kartı (besleme ünitesi)','Şebeke elektriğini cihazın ihtiyacı olan enerjiye dönüştürür.'],['LED arka aydınlatma','Ekranı aydınlatır (özellikle LED ve LCD televizyonlarda).'],['Çerçeve ve kasa','Tüm parçaları korur.']],
+ a:['Anten, kablo veya internetten yayın sinyali alınır','Ana kart sinyalleri işler, görüntü ve ses bilgisini hazırlar','Bilgiler ekran panelinde ışık yardımıyla görüntüye dönüşür','İşlenen ses bilgileri hoparlöre gider, sesi duyarız','Görüntü ve ses birlikte izleme deneyimi sunar']},
+{ad:'Oyun kumandası',p:[['USB-C girişi','Şarj ve kablolu bağlantı sağlar.'],['Dokunmatik yüzey','Dokunma hareketlerini algılar.'],['Işık çubuğu','Oyun durumuna göre farklı renklerde yanar.'],['Eylem düğmeleri','Seçim yapmayı ve oyun komutlarını gerçekleştirir.'],['Yön tuşları (D-Pad)','Menülerde gezinmeyi sağlar.'],['Sağ analog çubuk','Görüş açısını kontrol etmeyi sağlar.'],['Sol analog çubuk','Hareketi algılar, oyundaki karakterin yönünü kontrol eder.'],['Kablosuz alıcı/verici','Komutları kablosuz olarak oyun cihazına gönderir ve alır.'],['Titreşim motoru','Oyundaki etkileşimleri titreşimle hissettirir.'],['Kulaklık girişi','Kulaklık takarak ses dinlemeyi sağlar.'],['Pil (batarya)','Enerji sağlar; şarj edilerek tekrar kullanılır.']],
+ a:['Kullanıcı bir komut verir','Tuş veya çubuk hareketi sensörler tarafından algılanır','Bilgi elektronik sinyale dönüştürülür','Sinyal kablosuz olarak oyun cihazına gönderilir','Oyun cihazı sinyale göre oyunda ilgili işlemi gerçekleştirir']},
+{ad:'Dron',p:[['Pervane','Havayı iterek hareket sağlar.'],['Kumanda alıcısı','Kumandadan gelen komutları alır.'],['Anten','Sinyal gönderip alır.'],['Motor','Pervaneyi döndürür.'],['Uçuş kontrolcüsü','Dronun hareketini yönetir.'],['Güç dağıtım kartı','Elektriği parçalara dağıtır.'],['Hız kontrolcü (ESC)','Motorların hızını ayarlar.'],['Batarya','Drona enerji sağlar.'],['Kamera','Görüntü alır.']],
+ a:['Batarya drona enerji sağlar','Enerji güç dağıtım kartı ile parçalara dağıtılır','Motorlar döner, pervaneler havayı iter','Pervanelerin oluşturduğu itme kuvvetiyle dron hareket eder']},
+{ad:'Uzaktan kumanda',p:[['Tuşlar (butonlar)','Komutlarımızı seçmemizi sağlar; her tuş farklı bir işlem için tasarlanır.'],['Kasa (dış gövde)','Tüm parçaları korur.'],['Kızılötesi LED (verici)','Tuşa basıldığında yanan görünmez kızılötesi ışığı cihaza gönderir.'],['Silikon tuş takımı','Tuşlara basıldığında elektrik sinyali iletir.'],['Devre kartı (PCB)','Tuşlardan gelen sinyalleri işler ve kızılötesi ışık olarak gönderir.'],['Entegre devre (mikrodenetleyici)','Tüm işlemleri yöneten, komutları düzenleyen beyin kısmıdır.'],['Pil yuvası','Kumandaya enerji sağlar; genellikle 2 adet AAA veya AA pil kullanılır.'],['Arka kapak','Pilleri korur, kolayca açılıp kapanır.'],['Bağlantı elemanları','Pillerin ve devre kartının yerinde durmasını sağlar.']],
+ a:['Tuşa basarız, tuş sinyali devre kartına iletilir','Devre kartı sinyali işler ve cihaza ait komuta dönüştürür','Kızılötesi LED komutu ışık sinyali olarak gönderir','Televizyon ışık sinyalini alır ve komutu gerçekleştirir','Seçtiğimiz işlem gerçekleşir']},
+{ad:'Akıllı saat',p:[['Güç / batarya','Saate enerji sağlar.'],['İşlemci','Verileri işler ve saatin çalışmasını sağlar.'],['Termal yönetim','Aşırı ısınmayı önler, ısıyı dağıtır.'],['Sensör / haptik','Hareket, kalp atışı gibi verileri toplar ve titreşim üretir.'],['Yan düğme','Saati açar, kapatır ve menülerde dolaşmayı sağlar.'],['Veri / bağlantı','Verileri Bluetooth, Wi-Fi gibi yollarla kablosuz gönderir ve alır.']],
+ a:['Sensörler çevreden veri toplar (kalp atışı, hareket)','İşlemci bu verileri işler','Sonuçlar ekranda gösterilir','Gerekirse veriler telefon gibi başka cihazlara gönderilir']},
+{ad:'Akıllı gözlük',p:[['Kamera','Çevredeki görüntüyü algılar.'],['Mikrofon','Çevredeki sesi algılar.'],['Sensör','Hareket, ışık ve çevresel bilgileri toplar.'],['Pil','Gözlüğe enerji sağlar.'],['Bluetooth / veri bağlantısı','Bilgiyi telefon gibi cihazlara gönderir veya onlardan alır.'],['İşlemci','Toplanan bilgileri işler ve gerekli işlemleri yapar.'],['Hoparlör','Sesi kullanıcıya iletir.'],['Ekran / görüntü sistemi','Bilgileri gözümüze görüntü olarak yansıtır.'],['Dokunmatik / düğme','Gözlüğü açar, kapatır, menülerde dolaşmayı sağlar.']],
+ a:['Kamera, sensör ve mikrofon çevreden bilgi toplar','İşlemci bilgileri işler','Sonuç görüntü ve/veya ses olarak kullanıcıya iletilir','Gerekirse telefon gibi cihazlarla veri bağlantısı kurulur']}
+];
+
+/* ---------- ROUTING ---------- */
+const views=['giris','atolye','lab','sensor','gorunus','parca','sirala','yarisma'];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'giris';
+ $$('[data-view]').forEach(s=>s.classList.toggle('hid',s.dataset.view!==v));
+ $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+ if(v==='atolye')init3D();if(v!=='yarisma')stopClock();window.scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+/* ---------- 3B ATÖLYE ---------- */
+const SH=[['kutu','Kutu'],['silindir','Silindir'],['kure','Küre'],['koni','Koni']];
+const SHI={kutu:'<path d="M6 12l12-5 12 5v14l-12 5-12-5z" fill="#e5443a"/><path d="M6 12l12 5 12-5M18 17v14" stroke="#7a1612" fill="none"/>',silindir:'<ellipse cx="18" cy="10" rx="10" ry="4" fill="#f5915a"/><path d="M8 10v16a10 4 0 0 0 20 0V10" fill="#f39a17"/>',kure:'<circle cx="18" cy="18" r="12" fill="#1d5fd8"/><circle cx="14" cy="13" r="4" fill="#7fa8f0"/>',koni:'<path d="M18 5l11 23a11 4 0 0 1-22 0z" fill="#8a4fd8"/>'};
+const COLS=['#e5443a','#1d5fd8','#f39a17','#1f9d55','#f5c518','#8a4fd8'];
+$('#shapes').innerHTML=SH.map(([k,t])=>`<button data-s="${k}"><svg width="36" height="36" viewBox="0 0 36 36">${SHI[k]}</svg>${t}</button>`).join('');
+$('#sw').innerHTML=COLS.map(c=>`<button data-c="${c}" style="background:${c}" aria-label="Renk ${c}"></button>`).join('');
+const FL=[['L','Uzunluk (mm)'],['W','Genişlik (mm)'],['H','Yükseklik (mm)'],['x','X konumu'],['y','Y konumu (derinlik)'],['z','Z (yerden yükseklik)'],['ry','Döndür (°)'],['rx','Eğim (°)']];
+$('#fields').innerHTML=FL.map(([k,t])=>`<div><label for="f_${k}">${t}</label><input id="f_${k}" data-k="${k}" type="number" inputmode="decimal" step="1"></div>`).join('');
+
+let R,scene,cam,ray,objs=[],sel=null,uid=0,hist=[];
+const camS={th:.75,ph:.95,d:420,tx:0,ty:20,tz:0};
+let doneM=new Set(store('tt_m3')||[]),curM=0;
+const near=(a,b,t=1.01)=>Math.abs(a-b)<=t;
+const sol=t=>objs.filter(o=>!o.hole&&(!t||o.t===t)),hol=t=>objs.filter(o=>o.hole&&(!t||o.t===t));
+const isBox=(o,L,W,H)=>o.t==='kutu'&&near(o.L,L)&&near(o.W,W)&&near(o.H,H);
+const inXY=(h,b)=>Math.abs(h.x-b.x)<=Math.max(1,b.L/2-h.L/2+1)&&Math.abs(h.y-b.y)<=Math.max(1,b.W/2-h.W/2+1);
+const M3=[
+ {ad:'Delikli küp',s:['40 × 40 × 40 mm katı bir kutu ekle','Bir silindir ekle, "Delik" yap ve çapını 20 mm yap (Uzunluk = Genişlik = 20)','Deliği küpün içinden geçir: yüksekliği en az 40 mm, merkezi küpün üstünde'],
+  c:[()=>sol('kutu').some(o=>isBox(o,40,40,40)),()=>hol('silindir').some(o=>near(o.L,20)&&near(o.W,20)),()=>{const b=sol('kutu').find(o=>isBox(o,40,40,40));return !!b&&hol('silindir').some(h=>near(h.L,20)&&near(h.W,20)&&h.H>=40&&inXY(h,b)&&h.z<=b.z+1)}],
+  tip:'Katı, tasarıma eklenen; delik, tasarımdan çıkarılan bölümdür. Ortala düğmesi şekli düzlemin merkezine taşır.'},
+ {ad:'Telefon standı',s:['Ana gövde: 100 × 70 × 50 mm katı kutu','Gövdeye 25° eğim ver (Eğim alanı)','Telefon yuvası: 70 × 15 × 10 mm katı kutu','Yan bölme: 50 × 50 × 50 mm katı kutu'],
+  c:[()=>sol('kutu').some(o=>isBox(o,100,70,50)),()=>sol('kutu').some(o=>isBox(o,100,70,50)&&near(Math.abs(o.rx),25,2)),()=>sol('kutu').some(o=>isBox(o,70,15,10)),()=>sol('kutu').some(o=>isBox(o,50,50,50))],
+  tip:'Telefon standları için uygun eğim 15°–30° arasındadır. Bu ölçüler örnektir; kendi telefonuna göre değiştirebilirsin.'},
+ {ad:'Şarj deliği',s:['Yarıçapı 6 mm olan bir silindir ekle (çap 12 mm)','Silindiri "Delik" yap, yüksekliği 60 mm olsun','Deliği 100 × 70 × 50 mm gövdenin içine yerleştir'],
+  c:[()=>objs.some(o=>o.t==='silindir'&&near(o.L,12)&&near(o.W,12)),()=>hol('silindir').some(o=>near(o.L,12)&&near(o.W,12)&&near(o.H,60)),()=>{const b=sol('kutu').find(o=>isBox(o,100,70,50));return !!b&&hol('silindir').some(h=>near(h.L,12)&&near(h.W,12)&&inXY(h,b))}],
+  tip:'Delik yüksekliği ana gövdeyi tamamen geçmelidir: 60 mm > 50 mm.'},
+ {ad:'Kalemlik',s:['Gövde: çapı 60, yüksekliği 80 mm katı silindir','İç boşluk: çapı 50 mm delik silindir, gövdeyle aynı merkezde','Deliği 5 mm yukarı kaldır (Z = 5), böylece taban kalır','Gövdenin yanına bir kutu bölme ekle'],
+  c:[()=>sol('silindir').some(o=>near(o.L,60)&&near(o.W,60)&&near(o.H,80)),()=>{const g=sol('silindir').find(o=>near(o.L,60)&&near(o.W,60));return !!g&&hol('silindir').some(h=>near(h.L,50)&&near(h.W,50)&&near(h.x,g.x,2)&&near(h.y,g.y,2))},()=>hol('silindir').some(h=>near(h.L,50)&&near(h.z,5)),()=>sol('silindir').length>0&&sol('kutu').length>0],
+  tip:'Silindir gövde + silindir delik (iç boşluk) + küp bölme: karmaşık ürünler basit şekillerin birleşimidir.'},
+ {ad:'Koltuk',s:['Ana gövde: 80 × 70 × 30 mm kutu','Sırtlık: 80 × 20 × 40 mm kutu, eğimi 5° ile 15° arasında','Kolçak: 70 × 15 × 50 mm kutu, iki tane (sağ ve sol)'],
+  c:[()=>sol('kutu').some(o=>isBox(o,80,70,30)),()=>sol('kutu').some(o=>isBox(o,80,20,40)&&Math.abs(o.rx)>=5&&Math.abs(o.rx)<=15),()=>sol('kutu').filter(o=>(isBox(o,70,15,50)||isBox(o,15,70,50))).length>=2],
+  tip:'Kopyala düğmesi ikinci kolçak için işini hızlandırır. Koltuk sırtlığı için uygun eğim 5°–15°.'},
+ {ad:'Orta sehpa',lv:3,s:['Tabla: 100 × 60 × 10 mm kutu, Z = 35 (ayakların üstünde)','Ayak: yarıçapı 8 mm (çap 16), yüksekliği 35 mm silindir','Dört ayağı da tablanın altına yerleştir'],
+  c:[()=>sol('kutu').some(o=>isBox(o,100,60,10)&&near(o.z,35)),()=>sol('silindir').some(o=>near(o.L,16)&&near(o.W,16)&&near(o.H,35)),()=>{const t=sol('kutu').find(o=>isBox(o,100,60,10));return !!t&&sol('silindir').filter(o=>near(o.L,16)&&near(o.H,35)&&inXY(o,t)).length>=4}],
+  tip:'Masa tablası kutu, ayaklar silindirdir. SketchUp\'taki masa örneği de aynı mantıkla yapılır: önce tabla, sonra ayaklar.'},
+ {ad:'Özgün ürün',lv:3,s:['Problemini ve ürününü yukarıya yaz (en az 15 harf)','En az 3 katı şekil kullan, en az 2 farklı şekil türü olsun','En az 1 delik kullan','En az bir şekle eğim ya da döndürme ver'],
+  c:[()=>($('#misProb').value||'').trim().length>=15,()=>sol().length>=3&&new Set(sol().map(o=>o.t)).size>=2,()=>hol().length>=1,()=>objs.some(o=>o.rx||o.ry)],
+  tip:'Kendine sor: Hangi problemi çözüyorum? Ürünümü kim kullanacak? Hangi şekilleri kullanabilirim? Ölçüler nasıl olmalı?'}
+];
+[1,2,1,2,3].forEach((l,i)=>M3[i].lv=l);
+function visM(){return M3.map((m,i)=>i).filter(i=>M3[i].lv<=LV)}
+function renderMis(){const vis=visM();if(!vis.includes(curM))curM=vis[0];const el=$('#misList');
+ el.innerHTML=vis.map(i=>`<button data-i="${i}" class="${i===curM?'on':''} ${doneM.has(i)?'ok':''}">${esc(M3[i].ad)}${lvTag(M3[i].lv)}</button>`).join('');
+ el.onclick=e=>{const b=e.target.closest('button');if(b){curM=+b.dataset.i;renderMis()}};
+ $('#probBox').classList.toggle('hid',M3[curM].ad!=='Özgün ürün');$('#misTip').textContent=M3[curM].tip;checkM()}
+$('#misProb').addEventListener('input',()=>checkM());
+function checkM(){const m=M3[curM],r=m.c.map(f=>{try{return f()}catch(e){return false}});
+ $('#misSteps').innerHTML=m.s.map((s,i)=>`<li class="${r[i]?'ok':''}">${esc(s)}</li>`).join('');
+ if(r.every(Boolean)&&!doneM.has(curM)){doneM.add(curM);store('tt_m3',[...doneM]);addStars(3);$(`#misList button[data-i="${curM}"]`)?.classList.add('ok');$('#misTip').textContent='Harika! Görev tamamlandı, 3 yıldız kazandın. Sıradaki göreve geç.'}}
+
+function geo(t){return t==='kutu'?new THREE.BoxGeometry(1,1,1):t==='silindir'?new THREE.CylinderGeometry(.5,.5,1,40):t==='kure'?new THREE.SphereGeometry(.5,32,20):new THREE.ConeGeometry(.5,1,40)}
+function build(o){if(o.m)scene.remove(o.m);const g=geo(o.t);
+ const mat=o.hole?new THREE.MeshStandardMaterial({color:0x8a94a6,transparent:true,opacity:.35,depthWrite:false}):new THREE.MeshStandardMaterial({color:o.c,roughness:.55});
+ const m=new THREE.Mesh(g,mat);const e=new THREE.LineSegments(new THREE.EdgesGeometry(g,20),new THREE.LineBasicMaterial({color:o===sel?0xf39a17:(o.hole?0x55607a:0x222222)}));m.add(e);
+ m.userData.o=o;o.m=m;place(o);scene.add(m)}
+function place(o){const m=o.m;m.scale.set(o.L,o.H,o.W);m.rotation.order='YXZ';m.rotation.set(-o.rx*Math.PI/180,o.ry*Math.PI/180,0);m.position.set(o.x,o.z+o.H/2,-o.y)}
+function snap(){hist.push(JSON.stringify(objs.map(({m,...r})=>r)));if(hist.length>40)hist.shift()}
+function add(t,base){snap();const o=Object.assign({id:++uid,t,L:20,W:20,H:20,x:0,y:0,z:0,rx:0,ry:0,hole:false,c:COLS[objs.length%COLS.length]},base||{});objs.push(o);select(o);build(o);changed()}
+function select(o){const prev=sel;sel=o;if(prev&&prev.m)build(prev);if(o&&o.m)build(o);fillPanel();draw3()}
+function fillPanel(){$('#noSel').classList.toggle('hid',!!sel);$('#selBox').classList.toggle('hid',!sel);if(!sel)return;
+ FL.forEach(([k])=>{const i=$('#f_'+k);if(document.activeElement!==i)i.value=Math.round(sel[k]*10)/10});
+ $$('#selBox .seg button').forEach(b=>b.classList.toggle('on',+b.dataset.h===+sel.hole));
+ $$('#sw button').forEach(b=>b.classList.toggle('on',b.dataset.c===sel.c));
+ $('#cylNote').classList.toggle('hid',sel.t!=='silindir')}
+function changed(){draw3();checkM();$('#hint3').textContent=objs.length?`${objs.length} şekil · ${hol().length} delik`:'Çalışma düzlemi 200 × 200 mm'}
+function setCam(){const{th,ph,d,tx,ty,tz}=camS;cam.position.set(tx+d*Math.sin(ph)*Math.sin(th),ty+d*Math.cos(ph),tz+d*Math.sin(ph)*Math.cos(th));cam.lookAt(tx,ty,tz);draw3()}
+function draw3(){if(R)R.render(scene,cam)}
+function init3D(){if(R){resize();return}
+ if(!window.THREE){$('#stage').insertAdjacentHTML('beforeend','<p style="padding:60px 20px;text-align:center;color:#13203a">3B görünüm yüklenemedi. İnternet bağlantını kontrol edip sayfayı yenile.</p>');return}
+ const st=$('#stage');R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));st.prepend(R.domElement);
+ scene=new THREE.Scene();scene.background=new THREE.Color('#e9f1fb');cam=new THREE.PerspectiveCamera(40,1,1,5000);ray=new THREE.Raycaster();
+ scene.add(new THREE.HemisphereLight(0xffffff,0x8899aa,.95));const dl=new THREE.DirectionalLight(0xffffff,.6);dl.position.set(160,320,220);scene.add(dl);
+ const pl=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshBasicMaterial({color:0xcfe0fa}));pl.rotation.x=-Math.PI/2;pl.position.y=-.3;scene.add(pl);
+ const g1=new THREE.GridHelper(200,20,0x3f7fd9,0x8db3ea);scene.add(g1);const g2=new THREE.GridHelper(200,40,0xb5cdf0,0xb5cdf0);g2.position.y=-.15;scene.add(g2);
+ const ro3=new ResizeObserver(resize);ro3.observe(st);resize();
+ const gp=new THREE.Plane(new THREE.Vector3(0,1,0),0),pt=new THREE.Vector3(),ptr=new Map();let mode=null,off={x:0,y:0},last=null,pinch=0,moved=false;
+ const ndc=e=>{const r=R.domElement.getBoundingClientRect();return new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1)};
+ const ground=e=>{ray.setFromCamera(ndc(e),cam);return ray.ray.intersectPlane(gp,pt)};
+ R.domElement.addEventListener('pointerdown',e=>{R.domElement.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;
+  if(ptr.size===2){mode='pinch';const[a,b]=[...ptr.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y);return}
+  ray.setFromCamera(ndc(e),cam);const hit=ray.intersectObjects(objs.map(o=>o.m),false)[0];last={x:e.clientX,y:e.clientY};
+  if(hit){const o=hit.object.userData.o;if(o!==sel)select(o);if(ground(e)){off={x:o.x-pt.x,y:o.y+pt.z}};snap();mode='move'}else mode='orbit'});
+ R.domElement.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(mode==='pinch'&&ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a.x-b.x,a.y-b.y);camS.d=Math.min(900,Math.max(120,camS.d*pinch/d));pinch=d;setCam();return}
+  const dx=e.clientX-last.x,dy=e.clientY-last.y;if(Math.abs(dx)+Math.abs(dy)>2)moved=true;last={x:e.clientX,y:e.clientY};
+  if(mode==='orbit'){camS.th-=dx*.008;camS.ph=Math.min(1.55,Math.max(.02,camS.ph-dy*.008));setCam()}
+  else if(mode==='move'&&sel&&ground(e)){sel.x=Math.max(-100,Math.min(100,Math.round(pt.x+off.x)));sel.y=Math.max(-100,Math.min(100,Math.round(-pt.z+off.y)));place(sel);fillPanel();draw3()}});
+ const up=e=>{ptr.delete(e.pointerId);if(mode==='orbit'&&!moved)select(null);if(mode==='move'){if(!moved)hist.pop();checkM()}mode=ptr.size?mode:null};
+ R.domElement.addEventListener('pointerup',up);R.domElement.addEventListener('pointercancel',up);
+ R.domElement.addEventListener('wheel',e=>{e.preventDefault();camS.d=Math.min(900,Math.max(120,camS.d*(e.deltaY>0?1.1:.9)));setCam()},{passive:false});
+ setCam();renderMis()}
+function resize(){if(!R)return;const st=$('#stage'),w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();draw3()}
+const VIEWS={per:[.75,.95],on:[0,1.5707],yan:[1.5707,1.5707],ust:[0,.02]};
+$('.tb').onclick=e=>{const b=e.target.closest('button');if(!b||!cam)return;[camS.th,camS.ph]=VIEWS[b.dataset.cv];$$('.tb button').forEach(x=>x.classList.toggle('on',x===b));setCam()};
+$('#zin').onclick=()=>{if(!cam)return;camS.d=Math.max(120,camS.d*.85);setCam()};$('#zout').onclick=()=>{if(!cam)return;camS.d=Math.min(900,camS.d*1.18);setCam()};
+$('#shapes').onclick=e=>{const b=e.target.closest('button');if(b&&R)add(b.dataset.s)};
+$('#fields').addEventListener('input',e=>{const k=e.target.dataset.k;if(!sel||!k)return;let v=parseFloat(e.target.value);if(isNaN(v))return;
+ if('LWH'.includes(k))v=Math.max(1,Math.min(300,v));if(k==='z')v=Math.max(0,v);sel[k]=v;place(sel);changed()});
+$('#fields').addEventListener('focusin',()=>snap());
+$('#selBox .seg').onclick=e=>{const b=e.target.closest('button');if(!b||!sel)return;snap();sel.hole=b.dataset.h==='1';build(sel);fillPanel();changed()};
+$('#sw').onclick=e=>{const b=e.target.closest('button');if(!b||!sel)return;sel.c=b.dataset.c;sel.hole=false;build(sel);fillPanel();changed()};
+function copySel(){if(!sel)return;const{m,id,...r}=sel;add(sel.t,{...r,x:Math.min(100,r.x+r.L+5)})}
+function delSel(){if(!sel)return;snap();scene.remove(sel.m);objs=objs.filter(o=>o!==sel);sel=null;fillPanel();changed()}
+$('#bCopy').onclick=copySel;$('#bDel').onclick=delSel;
+$('#bAlign').onclick=()=>{if(!sel)return;snap();sel.x=0;sel.y=0;place(sel);fillPanel();changed()};
+function undo(){const s=hist.pop();if(!s)return;objs.forEach(o=>scene.remove(o.m));objs=JSON.parse(s);sel=null;objs.forEach(build);fillPanel();changed()}
+$('#bUndo').onclick=undo;
+$('#bClear').onclick=()=>{if(!objs.length)return;snap();objs.forEach(o=>scene.remove(o.m));objs=[];sel=null;fillPanel();changed()};
+addEventListener('keydown',e=>{if(location.hash!=='#atolye'||e.target.matches('input'))return;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}
+ else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'){e.preventDefault();copySel()}
+ else if(sel&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();delSel()}
+ else if(sel&&e.key.startsWith('Arrow')){e.preventDefault();const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key];sel.x+=d[0];sel.y+=d[1];place(sel);fillPanel();changed()}});
+
+/* ---------- AKILLI ÜRÜN LAB ---------- */
+const PARTS={nem:['Toprak nem sensörü','girdi'],hareket:['Hareket (PIR) sensörü','girdi'],isik:['Işık sensörü','girdi'],kizil:['Kızılötesi yakınlık sensörü','girdi'],kalp:['Kalp atışı sensörü','girdi'],tus:['Silikon tuş takımı','girdi'],cubuk:['Analog çubuk sensörü','girdi'],kamera:['Kamera','girdi'],alici:['Kumanda alıcısı','girdi'],gaz:['Gaz sensörü','girdi'],isi:['Isı sensörü (termistör)','girdi'],mesafe:['Mesafe (park) sensörü','girdi'],yagmur:['Yağmur sensörü','girdi'],parmak:['Parmak izi sensörü','girdi'],
+ dc:['Elektrik motoru','cikti'],alarm:['Alarm / buzzer','cikti'],
+ mcu:['Mikrodenetleyici (entegre devre)','isle'],islemci:['İşlemci','isle'],ucus:['Uçuş kontrolcüsü','isle'],
+ pompa:['Su pompası','cikti'],led:['LED lamba','cikti'],vana:['Elektrikli su vanası','cikti'],ekran:['Ekran / görüntü sistemi','cikti'],hop:['Hoparlör','cikti'],titr:['Titreşim motoru','cikti'],irled:['Kızılötesi LED (verici)','cikti'],motor:['Motor ve pervane','cikti'],
+ pil:['Pil','enerji'],batarya:['Şarjlı batarya','enerji'],gunes:['Güneş paneli','enerji'],aaa:['2 adet AAA pil','enerji'],
+ bt:['Bluetooth / Wi-Fi','bag'],rf:['Kablosuz alıcı/verici','bag']};
+const SL={girdi:['Algıla','Sensör / giriş','var(--blue)'],isle:['İşle','Beyin','var(--pur)'],cikti:['Tepki ver','Çıkış','var(--red)'],enerji:['Enerji','Güç kaynağı','var(--grn)'],bag:['Bağlantı','Kablosuz iletişim','var(--or)']};
+const MIS=[
+ {ad:'Akıllı saksı',n:'Bitki susadığında kendini sulasın.',s:{girdi:['nem'],isle:['mcu','islemci'],cikti:['pompa'],enerji:['pil','batarya','gunes']},ac:'Toprak nem sensörü toprağın kuruduğunu algılar, mikrodenetleyici karar verir, su pompası bitkiyi sular.'},
+ {ad:'Otomatik lamba',n:'Odada kimse kalmayınca ışık kendiliğinden kapansın.',s:{girdi:['hareket'],isle:['mcu','islemci'],cikti:['led'],enerji:['pil','batarya','gunes']},ac:'Hareket sensörü kimse olmadığını algılar, işlemci lambayı kapatır: enerji tasarrufu sağlar.'},
+ {ad:'Akıllı musluk',n:'El yaklaşınca su aksın, uzaklaşınca dursun.',s:{girdi:['kizil'],isle:['mcu','islemci'],cikti:['vana'],enerji:['pil','batarya']},ac:'Kızılötesi sensör eli algılar, mikrodenetleyici vanayı açıp kapatır: su tasarrufu sağlar.'},
+ {ad:'Gece lambası',n:'Hava kararınca kendiliğinden yansın.',s:{girdi:['isik'],isle:['mcu','islemci'],cikti:['led'],enerji:['pil','batarya','gunes']},ac:'Işık sensörü karanlığı algılar, LED yanar.'},
+ {ad:'Akıllı saat',n:'Kalp atışını ölçsün, ekranda göstersin ve telefona göndersin.',s:{girdi:['kalp'],isle:['islemci'],cikti:['ekran'],enerji:['batarya'],bag:['bt']},ac:'Sensörler veri toplar, işlemci işler, sonuç ekranda görünür, Bluetooth ile telefona gider.'},
+ {ad:'Dron',n:'Kumandadan gelen komutla havalansın ve yön değiştirsin.',s:{girdi:['alici'],isle:['ucus'],cikti:['motor'],enerji:['batarya']},ac:'Kumanda alıcısı komutu alır, uçuş kontrolcüsü yönetir, motorlar pervaneyi döndürür; batarya enerji verir.'},
+ {ad:'Uzaktan kumanda',n:'Tuşa basınca televizyonun kanalı değişsin.',s:{girdi:['tus'],isle:['mcu'],cikti:['irled'],enerji:['aaa','pil']},ac:'Silikon tuş takımı sinyal iletir, entegre devre komuta dönüştürür, kızılötesi LED ışıkla gönderir.'},
+ {ad:'Oyun kumandası',n:'Çubukla karakteri yönet, çarpışmada titresin, kablosuz çalışsın.',s:{girdi:['cubuk'],isle:['mcu','islemci'],cikti:['titr'],enerji:['batarya'],bag:['rf','bt']},ac:'Analog çubuk sensörü hareketi algılar, sinyal kablosuz gönderilir, titreşim motoru etkileşimi hissettirir.'},
+ {ad:'Akıllı gözlük',n:'Gördüğünü algılasın, bilgiyi gözüne yansıtsın, telefonla bağlansın.',s:{girdi:['kamera'],isle:['islemci'],cikti:['ekran'],enerji:['batarya','pil'],bag:['bt']},ac:'Kamera görüntüyü algılar, işlemci işler, görüntü sistemi bilgiyi göze yansıtır, Bluetooth telefona bağlar.'},
+ {ad:'Otomatik kapı',n:'Kapı, yaklaşan kişiyi algılayıp kendiliğinden açılsın.',s:{girdi:['hareket'],isle:['mcu','islemci'],cikti:['dc'],enerji:['pil','batarya']},ac:'Hareket sensörü kişiyi algılar, motor kapıyı açar. Hijyen sağlar, engelli bireylerin geçişini kolaylaştırır, içerideki ısıyı korur.'},
+ {ad:'Gaz kaçağı alarmı',n:'Mutfakta gaz kaçağı olunca uyarı versin.',s:{girdi:['gaz'],isle:['mcu','islemci'],cikti:['alarm','vana'],enerji:['pil','batarya']},ac:'Gaz sensörü havadaki gazı algılar, devre alarmı çalıştırır ya da vanayı kapatır.'},
+ {ad:'Yangın fıskiyesi',n:'Sıcaklık çok yükselince tavandan su püskürsün.',s:{girdi:['isi'],isle:['mcu','islemci'],cikti:['pompa','vana'],enerji:['pil','batarya']},ac:'Termistörün direnci sıcaklıkla değişir; devre bunu algılayıp vanayı açar.'},
+ {ad:'Park sensörü',n:'Arabanın arkası engele yaklaşınca sesli uyarı versin.',s:{girdi:['mesafe'],isle:['mcu','islemci'],cikti:['alarm','hop'],enerji:['batarya','pil']},ac:'Mesafe sensörü engele uzaklığı ölçer; yaklaştıkça uyarı sesi hızlanır.'},
+ {ad:'Yağmur silecek',n:'Yağmur başlayınca silecekler kendiliğinden çalışsın.',s:{girdi:['yagmur'],isle:['mcu','islemci'],cikti:['dc'],enerji:['batarya','pil']},ac:'Yağmur sensörü camdaki suyu algılar, silecek motoru çalışır; sürücünün dikkati dağılmaz.'},
+ {ad:'Parmak izli kilit',n:'Kapı yalnızca kayıtlı parmak izine açılsın.',s:{girdi:['parmak'],isle:['mcu','islemci'],cikti:['dc'],enerji:['pil','batarya']},ac:'Parmak izi sensörü izi okur, mikrodenetleyici kayıtlı izle karşılaştırır, motor kilidi açar.'}
+];
+let lm=0,lsel={},lact='girdi',ltry=0,doneL=new Set(store('tt_lab')||[]),bcol=0;
+const PALORD=shuffle(Object.keys(PARTS));
+function renderPal(){const ks=LV===1?PALORD.filter(k=>PARTS[k][1]===lact):PALORD;
+ $('#pal').innerHTML=(LV===1?`<p class="mut" style="width:100%;margin:0 0 4px;font-size:14px">${SL[lact][0]} kutusu için parçalar (${SL[lact][1].toLowerCase()})</p>`:'')+ks.map(k=>`<button data-p="${k}">${esc(PARTS[k][0])}</button>`).join('')}
+function slotHTML(k){const[t,s,c]=SL[k],v=lsel[k];return `<button class="slot ${lact===k?'act':''}" data-k="${k}" style="--c:${c}"><b>${t}</b><span>${v?esc(PARTS[v][0]):'<span class="mut">'+(LV===3?'Seç':s+' seç')+'</span>'}</span></button>`}
+function renderLab(){const m=MIS[lm];chips($('#labList'),MIS.map(x=>x.ad),lm,i=>{lm=i;lsel={};lact='girdi';ltry=0;$('#labFb').classList.add('hid');$('#brandBox').classList.add('hid');renderLab()});
+ $$('#labList button').forEach((b,i)=>b.classList.toggle('ok',doneL.has(i)));
+ $('#labNeed').textContent='İhtiyaç: '+m.n;$('#flow1').innerHTML=['girdi','isle','cikti'].map(slotHTML).join('');$('#flow2').innerHTML=['enerji'].concat(m.s.bag?['bag']:[]).map(slotHTML).join('');renderPal()}
+$('.labg').addEventListener('click',e=>{const s=e.target.closest('.slot');if(s){lact=s.dataset.k;renderLab();return}
+ const p=e.target.closest('#pal button');if(!p)return;lsel[lact]=p.dataset.p;const ks=['girdi','isle','cikti','enerji'].concat(MIS[lm].s.bag?['bag']:[]);lact=ks.find(k=>!lsel[k])||lact;renderLab()});
+$('#labReset').onclick=()=>{lsel={};lact='girdi';$('#labFb').classList.add('hid');renderLab()};
+$('#labNext').onclick=()=>{lm=(lm+1)%MIS.length;lsel={};lact='girdi';ltry=0;$('#labFb').classList.add('hid');$('#brandBox').classList.add('hid');renderLab()};
+$('#labCheck').onclick=()=>{const m=MIS[lm],ks=Object.keys(m.s);ltry++;let ok=0,msg=[];
+ ks.forEach(k=>{const el=$(`.slot[data-k="${k}"]`),v=lsel[k],good=v&&m.s[k].includes(v);if(good)ok++;if(LV<3)el.classList.add(good?'ok':'no');
+  if(!good)msg.push(!v?`${SL[k][0]} kutusu boş.`:PARTS[v][1]!==k?`${PARTS[v][0]} bir ${SL[PARTS[v][1]][1].toLowerCase()} parçasıdır, "${SL[k][0]}" kutusuna uymaz.`:`${PARTS[v][0]} bu ihtiyaç için uygun değil.`)});
+ const fb=$('#labFb');fb.classList.remove('hid');
+ if(ok===ks.length){const n=ltry===1?3:ltry===2?2:1;if(!doneL.has(lm)){doneL.add(lm);store('tt_lab',[...doneL]);addStars(n)}
+  fb.innerHTML=`<b>Ürün çalışıyor!</b> ${esc(m.ac)}${ltry<=3?` <br>+${n} yıldız`:''}`;$('#brandBox').classList.remove('hid');$('#bName').value='';$('#bSlogan').value='';brandDraw()}
+ else fb.innerHTML='<b>'+ok+' / '+ks.length+' doğru.</b> '+(LV<3?msg.map(esc).join(' '):'Hangi kutunun yanlış olduğunu sen bul: her parçanın türünü ve ihtiyaca uyup uymadığını düşün.')};
+const BC=[['#1d5fd8','#ffffff'],['#1f9d55','#ffffff'],['#e5443a','#ffffff'],['#8a4fd8','#ffffff'],['#f39a17','#13203a']];
+$('#bCol').innerHTML=BC.map((c,i)=>`<button data-i="${i}" style="background:${c[0]}" aria-label="Marka rengi ${i+1}"></button>`).join('');
+$('#bCol').onclick=e=>{const b=e.target.closest('button');if(b){bcol=+b.dataset.i;brandDraw()}};
+function brandDraw(){const m=MIS[lm],[bg,fg]=BC[bcol],n=$('#bName').value.trim()||m.ad;$$('#bCol button').forEach((b,i)=>b.classList.toggle('on',i===bcol));
+ $('#brand').style.background=bg;$('#brand').style.color=fg;$('#bN').textContent=n;$('#bS').textContent=$('#bSlogan').value.trim()||'Sloganını yaz';$('#bP').textContent=m.n;
+ $('#bLogo').innerHTML=`<svg width="54" height="54" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" fill="${bg}"/><text x="27" y="35" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="24" fill="${fg}">${esc(n.charAt(0).toUpperCase())}</text></svg>`}
+$('#bName').oninput=brandDraw;$('#bSlogan').oninput=brandDraw;
+
+/* ---------- PARÇA AVCISI ---------- */
+let pd=-1,pq=[],pi=0,pok=0,plock=false;
+function newParca(){const pool=pd<0?DEV.flatMap((d,di)=>d.p.map(p=>[di,p])):DEV[pd].p.map(p=>[pd,p]);pq=shuffle(pool).slice(0,10);pi=0;pok=0;renderParca()}
+function renderParca(){chips($('#devList'),['Karışık'].concat(DEV.map(d=>d.ad)),pd+1,i=>{pd=i-1;newParca()});
+ const el=$('#pq');if(pi>=pq.length){const n=Math.round(pok/3)+(LV===3?1:0);if(pok&&n)addStars(n);el.innerHTML=`<p class="qtext">${pok} / ${pq.length} doğru!</p><p>${pok>=8?'Parça uzmanısın.':pok>=5?'İyi gidiyorsun, bir tur daha!':'Cihaz sayfalarına tekrar göz at ve yeniden dene.'} ${pok&&n?`+${n} yıldız`:''}</p><button class="btn" id="pAgain">Yeni tur</button>`;$('#pAgain').onclick=newParca;return}
+ const[di,[name,fn]]=pq[pi],rev=LV===3,k=LV===1?2:3;
+ const others=shuffle([...new Set(DEV[di].p.filter(p=>p[0]!==name).map(p=>rev?p[1]:p[0]))]).filter(x=>x!==fn).slice(0,k),ans=rev?fn:name,opts=shuffle([ans,...others]);plock=false;
+ el.innerHTML=`<div class="qtop"><span>${esc(DEV[di].ad)} ${lvTag(LV)}</span><span>Soru ${pi+1} / ${pq.length} · ${pok} doğru</span></div><div class="bar"><i style="width:${pi*10}%"></i></div>`+
+  (rev?`<p class="qtext">${esc(name)}<br><span style="font-size:.7em" class="mut">Bu parçanın görevi nedir?</span></p>`:`<p class="qtext">"${esc(fn)}"<br><span style="font-size:.7em" class="mut">Bu görev hangi parçaya ait?</span></p>`)+
+  `<div class="opts" ${rev?'style="grid-template-columns:1fr"':''}>${opts.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
+ el.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b||plock)return;plock=true;const good=opts[+b.dataset.i]===ans;if(good)pok++;
+  b.classList.add(good?'ok':'no');if(!good)el.querySelectorAll('.opts button').forEach(x=>{if(opts[+x.dataset.i]===ans)x.classList.add('ok')});setTimeout(()=>{pi++;renderParca()},good?800:1700)}}
+
+/* ---------- SIRALA ---------- */
+const SETS=[
+ {ad:'Tinkercad tasarım süreci',a:['Fikrini belirle: ne tasarlamak istiyorum?','Şekilleri seç: gerekli geometrik şekilleri çalışma alanına getir','Boyutlandır: ölçüleri tasarıma uygun hâle getir','Yerleştir: şekilleri doğru konumlara taşı','Birleştir: hizala ve gerektiğinde grupla','Geliştir: tasarımı daha kullanışlı hâle getir','Sun: ürünü farklı açılardan incele ve tanıt']},
+ {ad:'Örnek tasarım süreci',a:['Problem: masada kalemler sürekli dağılıyor','Fikir: masaüstü kalemlik tasarlamak','Tasarım: küp + silindir + delikler','Geliştirme: telefon ve silgi bölmesi eklemek','Dijital model: Tinkercad\'de 3B model','Ürün: 3B yazıcı ile üretmek']},
+ {ad:'Özgün tasarım yolu',a:['Kopyalama','Değiştir','Geliştir','Özgünleştir']},
+ {ad:'3B yazıcı ile üretim',a:['Ürünün 3B modeli CAD programıyla ya da 3B taramayla oluşturulur','Model 3B yazıcıya aktarılır (.STL)','Plastik, termoplastik gibi malzeme belirli sıcaklıkta eritilir','Hareketli kol malzemeyi ince katmanlar hâlinde üst üste dizer','Elle tutulabilen gerçek nesne ortaya çıkar']},
+ {ad:'Sensörlü devre nasıl çalışır?',a:['Sensör ortamdaki değişikliği algılar (ışık, ısı, hareket…)','Sensör, kapanan bir anahtar gibi devreyi tamamlar','Küçük devre röleyi tetikler','Röleye bağlı motor, ampul veya alarm çalışır']},
+ {ad:'Akıllı ürün tasarlama',a:['Gelecekte karşılaşabileceğin bir problem bul','Problemi açık ve net biçimde tanımla','Çözüm için uygun sensör ve çıkışları seç','Akıllı ürünü çizerek veya 3B modelleyerek tasarla','Ürününü sınıfa sun ve geri bildirim al']},
+ {ad:'Çoklu ortam sunumu',a:['Planlama: ihtiyaç, hedef kitle, amaç ve araçları belirle','Tasarlama: başlık, slogan, görsel ve kısa metinleri hazırla','Uygulama: sunumu gerçekleştir, soruları cevapla','Değerlendirme ve geliştirme: geri bildirime göre düzenle']}
+].concat(DEV.map(d=>({ad:d.ad+' nasıl çalışır?',a:d.a})));
+let si=0,sord=[],spool=[],sdis=null,doneS=new Set(store('tt_sira')||[]);
+function newSet(){const s=SETS[si];spool=shuffle(s.a.map((t,i)=>i));sord=[];sdis=null;
+ if(LV===1){spool=spool.filter(i=>i!==0);sord=[0]}
+ if(LV===3){const o=shuffle(SETS.filter((x,i)=>i!==si))[0];sdis=shuffle(o.a)[0];spool=shuffle(spool.concat(-1))}
+ $('#ordFb').classList.add('hid');renderSet()}
+const sTxt=k=>k===-1?sdis:SETS[si].a[k];
+function renderSet(){const s=SETS[si];chips($('#setList'),SETS.map(x=>x.ad),si,i=>{si=i;newSet()});$$('#setList button').forEach((b,i)=>b.classList.toggle('ok',doneS.has(i)));
+ $('#setTitle').innerHTML=esc(s.ad)+' '+lvTag(LV)+(LV===3?'<br><span class="mut" style="font:700 14px Nunito">Dikkat: kartlardan biri bu sürece ait değil, onu dışarıda bırak.</span>':'');
+ $('#ord').innerHTML=s.a.map((_,i)=>`<button data-i="${i}" class="${sord[i]!=null?'f':''}"><i>${i+1}</i>${sord[i]!=null?esc(sTxt(sord[i])):'<span class="mut">…</span>'}${LV===1&&i===0?' <span class="tag" style="--c:#1f9d55">verildi</span>':''}</button>`).join('');
+ $('#pool').innerHTML=spool.map(k=>`<button data-k="${k}">${esc(sTxt(k))}</button>`).join('')}
+$('#pool').onclick=e=>{const b=e.target.closest('button');if(!b||sord.length>=SETS[si].a.length)return;const k=+b.dataset.k;spool=spool.filter(x=>x!==k);sord.push(k);renderSet()};
+$('#ord').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;if(sord[i]==null||(LV===1&&i===0))return;spool.push(...sord.splice(i));renderSet()};
+$('#ordReset').onclick=newSet;
+$('#ordCheck').onclick=()=>{const s=SETS[si],fb=$('#ordFb');fb.classList.remove('hid');if(sord.length<s.a.length){fb.textContent='Önce tüm kutuları doldur.';return}
+ let ok=0;$$('#ord button').forEach((b,i)=>{const g=sord[i]===i;if(g)ok++;b.classList.add(g?'ok':'no')});
+ const dis=sord.includes(-1)?' Araya karışan kart bu sürece ait değil: "'+esc(sdis)+'"':'';
+ if(ok===s.a.length){const n=LV;fb.innerHTML='<b>Mükemmel sıralama!</b>'+(doneS.has(si)?'':` +${n} yıldız`);if(!doneS.has(si)){doneS.add(si);store('tt_sira',[...doneS]);addStars(n);$$('#setList button')[si].classList.add('ok')}}
+ else fb.innerHTML=`<b>${ok} / ${s.a.length} kart doğru yerde.</b>${dis} Kırmızı kartlara dokunarak geri al ve tekrar dene.`};
+
+/* ---------- SENSÖR DEDEKTİFİ ---------- */
+const CS=[
+ {ad:'Işık sensörü (LDR)',env:['Aydınlık','Karanlık'],t:1,ex:'LDR\'nin direnci ışık şiddetine göre değişir. Karanlıkta kapalı bir anahtar gibi davranır, akım röleden geçer.'},
+ {ad:'Hareket sensörü (PIR)',env:['Hareket yok','Biri geçiyor'],t:1,ex:'PIR, vücut sıcaklığının yaydığı kızılötesi ışınımı Fresnel lensiyle algılar.'},
+ {ad:'Isı sensörü (termistör)',env:['Normal sıcaklık','Çok sıcak'],t:1,ex:'Termistör = term (sıcaklık) + rezistör (direnç). Direnci sıcaklıkla değişir.'},
+ {ad:'Gaz sensörü',env:['Temiz hava','Gaz kaçağı'],t:1,ex:'Gaz sensörü havadaki gazı algılayınca devreyi tamamlar.'},
+ {ad:'Mesafe sensörü',env:['Engel uzakta','Engel çok yakın'],t:1,ex:'Mesafe sensörü engele olan uzaklığı ölçer; park sistemleri böyle çalışır.'}
+];
+const CO=[['Lamba','yanıyor'],['Motor','dönüyor'],['Alarm','çalıyor']];
+let cs=0,co=0,ce=0;
+function drawCirc(){const on=ce===CS[cs].t,o=CO[co][0];
+ const out=o==='Lamba'?`<circle cx="540" cy="120" r="34" fill="${on?'#ffd84a':'#e8e8e8'}" stroke="#555" stroke-width="3"/><path d="M528 120l6-10 6 10 6-10" stroke="#555" stroke-width="3" fill="none"/><g class="wave" stroke="#f5b400" stroke-width="4"><path d="M540 66v-16M586 120h16M494 120h-16M572 88l11-11M508 88l-11-11"/></g>`
+  :o==='Motor'?`<circle cx="540" cy="120" r="36" fill="#cfd6e3" stroke="#555" stroke-width="3"/><text x="540" y="164" text-anchor="middle" font-size="0">M</text><g class="spin"><path d="M540 120l0-30M540 120l26 15M540 120l-26 15" stroke="#1d5fd8" stroke-width="8" stroke-linecap="round"/></g><circle cx="540" cy="120" r="6" fill="#13203a"/>`
+  :`<rect x="508" y="92" width="64" height="56" rx="10" fill="#e5443a" stroke="#555" stroke-width="3"/><g class="wave" stroke="#e5443a" stroke-width="4" fill="none"><path d="M584 100q12 20 0 40M596 90q20 30 0 60"/></g>`;
+ const sw=on?'<path d="M250 50h70" stroke="#1f9d55" stroke-width="7" stroke-linecap="round"/>':'<path d="M250 50l62-28" stroke="#e5443a" stroke-width="7" stroke-linecap="round"/>';
+ $('#circ').innerHTML=`<svg viewBox="0 0 640 260" class="${on?'on':''}" role="img" aria-label="Sensörlü devre şeması"><g font-family="Nunito" font-weight="800" font-size="16" fill="currentColor">
+  <path class="wire" d="M90 150V50h160M320 50h80M460 50h80v36M540 154v56H90v-30"/>
+  <rect x="60" y="150" width="60" height="30" rx="4" fill="#13203a"/><rect x="72" y="140" width="36" height="10" fill="#13203a"/><text x="90" y="232" text-anchor="middle">Pil</text>
+  <circle cx="250" cy="50" r="7" fill="#555"/><circle cx="320" cy="50" r="7" fill="#555"/>${sw}<text x="285" y="92" text-anchor="middle">Sensör</text><text x="285" y="112" text-anchor="middle" font-size="13" font-weight="700">(anahtar gibi)</text>
+  <rect x="400" y="28" width="60" height="44" rx="6" fill="#8a4fd8"/><text x="430" y="56" text-anchor="middle" fill="#fff">Röle</text>
+  ${out}<text x="540" y="246" text-anchor="middle">${esc(o)}</text>
+  <text x="300" y="168" text-anchor="middle" font-size="20" fill="${on?'#1f9d55':'#e5443a'}">${on?'Devre tamamlandı':'Devre açık'}</text></g></svg>`;
+ $('#cMsg').textContent=(on?`${o} ${CO[co][1]}! `:`${CS[cs].env[ce]}: ${o.toLowerCase()} çalışmıyor. `)+CS[cs].ex}
+function renderCirc(){chips($('#cSens'),CS.map(x=>x.ad),cs,i=>{cs=i;ce=0;renderCirc()});chips($('#cOut'),CO.map(x=>x[0]),co,i=>{co=i;renderCirc()});chips($('#cEnv'),CS[cs].env,ce,i=>{ce=i;renderCirc()});drawCirc()}
+const SQ=[
+ [1,'Hava kararınca bahçe lambası kendiliğinden yanıyor.','Işık sensörü (LDR)','Fotoselli lambalarda LDR\'nin direnci karanlıkta değişir ve devre lambayı yakar.'],
+ [1,'Apartman koridorundan biri geçince lamba yanıyor, sonra sönüyor.','Hareket sensörü (PIR)','Harekete duyarlı lambalar enerji tasarrufu sağlar ve dokunmadan çalıştığı için hijyeniktir.'],
+ [1,'Park ederken arkadaki duvara yaklaştıkça bip sesi hızlanıyor.','Mesafe (park) sensörü','Mesafe algılayıcılar engele uzaklığı ölçer.'],
+ [1,'Mutfakta gaz kaçağı olunca vana kapanıyor ve alarm çalıyor.','Gaz sensörü','Gaz kaçağına duyarlı vanalar sensörlerin önemli kullanım alanlarındandır.'],
+ [1,'Ütü istenen sıcaklığa ulaşınca ısıtmayı kesiyor.','Isı sensörü (termistör)','Termistörün direnci sıcaklıkla değişir; soba ve ütüde kullanılır.'],
+ [1,'Saksıdaki toprak kuruyunca sulama kendiliğinden başlıyor.','Nem sensörü','Nem sensörü topraktaki suyu algılar.'],
+ [1,'Yağmur başlayınca arabanın silecekleri kendiliğinden çalışıyor.','Yağmur sensörü','Park, far ve yağmur sensörleri yeni otomobillerin çoğunda bulunur.'],
+ [1,'Telefonun kilidini parmağımı okutarak açıyorum.','Parmak izi sensörü','Parmak izi sensörü bankacılık, güvenlik ve hastanelerde de kullanılır.'],
+ [1,'Musluğun altına elimi uzatınca su akıyor.','Kızılötesi yakınlık sensörü','Cisme duyarlı musluklar su tasarrufu sağlar.'],
+ [2,'El çırpınca oyuncak araba hareket etmeye başlıyor.','Ses sensörü','Ses sensörü ortamdaki sesi algılar.'],
+ [2,'Parmağını telefonun arka kamerasının altına koyunca nabzın ölçülüyor.','Kalp atışı sensörü','Egzersiz öncesi ve sonrası ölçümleri karşılaştırabilirsin.'],
+ [2,'Telefonla konuşurken kulağına yaklaştırınca ekran kararıyor.','Yakınlık sensörü','Görüşme sırasında ekranı kapatarak pil tüketimini azaltır.'],
+ [2,'Karanlık odada telefonun ekran parlaklığı kendiliğinden azalıyor.','RGB ortam ışığı sensörü','Gözlerin rahatsız olmasını engeller.'],
+ [2,'Adımsayar uygulaması gün boyu attığın adımları sayıyor.','Telefonun hareket sensörü','Adımölçer uygulamasıyla birlikte çalışır.'],
+ [2,'Yangında sıcaklık yükselince tavandaki fıskiyeler su püskürtüyor.','Isı sensörü (termistör)','Otomatik yangın fıskiyeleri sıcaklık artışını algılar.'],
+ [2,'Meyvenin olgunlaşıp olgunlaşmadığı kokusundan anlaşılıyor.','Gaz (koku) sensörü','Gıda kontrolünde tazelik ve olgunluk sensörlerle ölçülür.'],
+ [3,'Kılıflı telefonun kapağını açınca ekran yanıyor, kapatınca sönüyor.','Hall sensörü','Hall sensörü kapağın açık mı kapalı mı olduğunu algılar.'],
+ [3,'Telefonu eğince ekrandaki metin kayıyor, yarış oyununda araba dönüyor.','Jiroskop','Jiroskop cihazın eğilip döndüğünü algılar.'],
+ [3,'Harita uygulaması hangi yöne (kuzey, güney) baktığını gösteriyor.','Jeomanyetik sensör','Yönleri saptar, harita ile yön tayini yapar.'],
+ [3,'Dağa tırmanırken yüksekliği ve yaktığın kaloriyi hesaplıyor.','Barometre','Hava basıncındaki değişimden yüksekliği hesaplar.'],
+ [3,'Telefona dokunmadan elini sallayarak sayfa değiştiriyorsun.','El hareketi sensörü','Dokunmadan etkileşim sağlar.'],
+ [3,'5,8 GHz dalga gönderip yankısını ölçüyor; ince duvar ve cam arkasındaki hareketi bile algılıyor.','Radar (yüksek frekans) sensörü','Aktif hareket algılayıcıdır; yankı süresindeki değişimden hareketi bulur.'],
+ [3,'Vücut sıcaklığının yaydığı kızılötesi ışınımı Fresnel lensi yardımıyla algılıyor.','Hareket sensörü (PIR)','PIR pasif kızılötesi demektir; kendisi ışın göndermez.'],
+ [3,'Akıllı televizyonu sesinle ya da el hareketlerinle kontrol ediyorsun.','Smart Interaction (ses ve hareket algılama)','Ses ve hareket sensörleri birlikte çalışır.']
+];
+let sqs=[],sqi=0,sqok=0,sqlock=false;
+function newSQ(){const pool=SQ.filter(q=>LV===1?q[0]===1:LV===2?q[0]<=2:q[0]>=2);sqs=shuffle(pool).slice(0,8);sqi=0;sqok=0;renderSQ()}
+function renderSQ(){const el=$('#sq');if(sqi>=sqs.length){const n=Math.round(sqok/2);if(n)addStars(n);el.innerHTML=`<p class="qtext">${sqok} / ${sqs.length} doğru!</p><p>${n?`+${n} yıldız. `:''}${sqok>=6?'Gerçek bir sensör dedektifisin.':'Sensörleri tekrar gözden geçir ve yeniden dene.'}</p><button class="btn" id="sqA">Yeni tur</button>`;$('#sqA').onclick=newSQ;return}
+ const q=sqs[sqi],names=[...new Set(SQ.filter(x=>x[0]<=Math.max(LV,2)).map(x=>x[2]))].filter(x=>x!==q[2]),opts=shuffle([q[2],...shuffle(names).slice(0,LV===1?2:3)]);sqlock=false;
+ el.innerHTML=`<div class="qtop"><span>Durum ${sqi+1} / ${sqs.length} ${lvTag(LV)}</span><span>${sqok} doğru</span></div><div class="bar"><i style="width:${sqi/sqs.length*100}%"></i></div><p class="qtext">${esc(q[1])}</p><div class="opts">${opts.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('')}</div><div class="fb hid" id="sqfb"></div>`;
+ el.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b||sqlock)return;sqlock=true;const good=opts[+b.dataset.i]===q[2];if(good)sqok++;b.classList.add(good?'ok':'no');
+  el.querySelectorAll('.opts button').forEach(x=>{if(opts[+x.dataset.i]===q[2])x.classList.add('ok')});const fb=$('#sqfb');fb.classList.remove('hid');
+  fb.innerHTML=`<b>${good?'Doğru!':'Cevap: '+esc(q[2])}</b> ${esc(q[3])}<div style="margin-top:10px"><button class="btn" id="sqN">Devam</button></div>`;$('#sqN').onclick=()=>{sqi++;renderSQ()}}}
+
+/* ---------- GÖRÜNÜŞ ---------- */
+let gs=[],gi=0,gok=0,glock=false,gcur=null;
+function hmap(n,mk){let h;do{h=Array.from({length:n},()=>Array.from({length:n},()=>Math.random()<.25?0:1+(Math.random()*mk|0)))}while(h.flat().filter(Boolean).length<Math.max(2,n*n-3)||new Set(h.flat()).size<2);return h}
+function vfront(h){const n=h.length;return Array.from({length:n},(_,i)=>Math.max(...h.map(r=>r[i])))}
+function vside(h){const n=h.length;return Array.from({length:n},(_,c)=>Math.max(...h[n-1-c]))}
+function vtop(h){return h.map(r=>r.map(v=>v?1:0))}
+function isoSVG(h,mk){const n=h.length,s=40,a=s*.866,b=s*.5,ox=n*a+30,oy=mk*s+30;
+ const P=(i,j,k)=>[ox+(i-j)*a,oy+(i+j)*b-k*s].map(v=>v.toFixed(1)).join(','),poly=(pts,f)=>`<polygon points="${pts.join(' ')}" fill="${f}" stroke="#5c0f0c" stroke-width="1.5"/>`;
+ let cubes=[];h.forEach((r,j)=>r.forEach((v,i)=>{for(let k=0;k<v;k++)cubes.push([i,j,k])}));cubes.sort((p,q)=>(p[0]+p[1])-(q[0]+q[1])||p[2]-q[2]);
+ let g='';for(let j=0;j<=n;j++)g+=`<line x1="${P(0,j,0).split(',')[0]}" y1="${P(0,j,0).split(',')[1]}" x2="${P(n,j,0).split(',')[0]}" y2="${P(n,j,0).split(',')[1]}" stroke="#9fc0ea"/>`;
+ for(let i=0;i<=n;i++)g+=`<line x1="${P(i,0,0).split(',')[0]}" y1="${P(i,0,0).split(',')[1]}" x2="${P(i,n,0).split(',')[0]}" y2="${P(i,n,0).split(',')[1]}" stroke="#9fc0ea"/>`;
+ const c=cubes.map(([i,j,k])=>poly([P(i,j,k+1),P(i+1,j,k+1),P(i+1,j+1,k+1),P(i,j+1,k+1)],'#f2706a')+poly([P(i,j+1,k),P(i+1,j+1,k),P(i+1,j+1,k+1),P(i,j+1,k+1)],'#e5443a')+poly([P(i+1,j,k),P(i+1,j+1,k),P(i+1,j+1,k+1),P(i+1,j,k+1)],'#b52a22')).join('');
+ const [fx,fy]=P(n/2,n+1.4,0).split(',').map(Number),[tx,ty]=P(n/2,n+.25,0).split(',').map(Number),[sx,sy]=P(n+1.4,n/2,0).split(',').map(Number),[ux,uy]=P(n+.25,n/2,0).split(',').map(Number);
+ const W=2*ox,H=oy+n*s+60;
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Küplerden oluşan cismin perspektif çizimi"><defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1d5fd8"/></marker></defs>${g}${c}
+  <line x1="${fx}" y1="${fy}" x2="${tx}" y2="${ty}" stroke="#1d5fd8" stroke-width="4" marker-end="url(#ar)"/><text x="${fx-6}" y="${fy+20}" font-family="Baloo 2" font-weight="800" font-size="20" fill="#1d5fd8" text-anchor="middle">ÖN</text>
+  <line x1="${sx}" y1="${sy}" x2="${ux}" y2="${uy}" stroke="#0aa5a5" stroke-width="4" marker-end="url(#ar)"/><text x="${sx+8}" y="${sy+20}" font-family="Baloo 2" font-weight="800" font-size="20" fill="#0aa5a5" text-anchor="middle">YAN</text></svg>`}
+function viewSVG(v,kind,mk){const c=26;if(kind==='ust'){const n=v.length;return `<svg width="${n*c+8}" height="${n*c+8}" viewBox="-4 -4 ${n*c+8} ${n*c+8}">${v.map((r,j)=>r.map((x,i)=>`<rect x="${i*c}" y="${j*c}" width="${c}" height="${c}" fill="${x?'#f2706a':'none'}" stroke="${x?'#5c0f0c':'#b9c6dc'}" stroke-width="1.5" ${x?'':'stroke-dasharray="3 3"'}/>`).join('')).join('')}</svg>`}
+ const n=v.length;let r='';v.forEach((hh,i)=>{for(let k=0;k<mk;k++)r+=`<rect x="${i*c}" y="${(mk-1-k)*c}" width="${c}" height="${c}" fill="${k<hh?(kind==='on'?'#e5443a':'#b52a22'):'none'}" stroke="${k<hh?'#5c0f0c':'#b9c6dc'}" stroke-width="1.5" ${k<hh?'':'stroke-dasharray="3 3"'}/>`});
+ return `<svg width="${n*c+8}" height="${mk*c+8}" viewBox="-4 -4 ${n*c+8} ${mk*c+8}">${r}</svg>`}
+const VN={on:'Ön görünüş',ust:'Üst görünüş',yan:'Yan görünüş'};
+function newG(){gs=Array.from({length:8},()=>0);gi=0;gok=0;nextG()}
+function nextG(){const n=LV===1?2:3,mk=LV===3?3:2,h=hmap(n,mk),kinds=LV===1?['on','ust']:['on','ust','yan'],kind=kinds[Math.random()*kinds.length|0];
+ const get=k=>k==='on'?vfront(h):k==='yan'?vside(h):vtop(h),ans=get(kind),key=x=>JSON.stringify(x),seen=new Set([key(ans)]),opts=[ans];
+ const cands=[];if(kind!=='ust'){cands.push(kind==='on'?vside(h):vfront(h),ans.slice().reverse())}else{cands.push(ans.slice().reverse(),ans.map(r=>r.slice().reverse()))}
+ for(let t=0;t<80;t++){if(kind==='ust'){const m=ans.map(r=>r.slice()),i=Math.random()*n|0,j=Math.random()*n|0;m[j][i]^=1;if(m.flat().some(Boolean))cands.push(m)}else{const m=ans.slice(),i=Math.random()*n|0;m[i]=Math.max(0,Math.min(mk,m[i]+(Math.random()<.5?1:-1)));if(m.some(Boolean))cands.push(m)}}
+ for(const c of cands){if(opts.length>=(LV===1?3:4))break;if(!seen.has(key(c))){seen.add(key(c));opts.push(c)}}
+ gcur={h,mk,kind,ans,opts:shuffle(opts)};renderG()}
+function renderG(){const el=$('#gq');if(gi>=8){const n=Math.round(gok/2);if(n)addStars(n);$('#iso').innerHTML='';el.innerHTML=`<p class="qtext">${gok} / 8 doğru!</p><p>${n?`+${n} yıldız. `:''}${gok>=6?'Görünüş çıkarmada ustasın.':'Oku takip et: ön görünüşte cisme ok yönünden bakarsın.'}</p><button class="btn" id="gA">Yeni tur</button>`;$('#gA').onclick=newG;return}
+ const{h,mk,kind,ans,opts}=gcur;glock=false;$('#iso').innerHTML=isoSVG(h,mk);
+ el.innerHTML=`<div class="qtop"><span>Soru ${gi+1} / 8 ${lvTag(LV)}</span><span>${gok} doğru</span></div><p class="qtext" style="font-size:24px">Bu cismin <span style="color:${kind==='yan'?'#0aa5a5':kind==='on'?'#1d5fd8':'var(--red)'}">${VN[kind].toLowerCase()}ü</span> hangisi?</p><p class="mut" style="margin-top:-6px;font-size:14px">${kind==='ust'?'Üst görünüşte cisme yukarıdan bakarsın; ÖN oku aşağıda kalır.':kind==='on'?'Ön görünüşte mavi ÖN okunun gösterdiği yönden bakarsın.':'Yan görünüşte yeşil YAN okunun gösterdiği yönden bakarsın.'}</p><div class="vopts">${opts.map((o,i)=>`<button data-i="${i}" aria-label="Seçenek ${i+1}">${viewSVG(o,kind,mk)}</button>`).join('')}</div><div class="fb hid" id="gfb"></div>`;
+ el.querySelector('.vopts').onclick=e=>{const b=e.target.closest('button');if(!b||glock)return;glock=true;const good=JSON.stringify(opts[+b.dataset.i])===JSON.stringify(ans);if(good)gok++;b.classList.add(good?'ok':'no');
+  el.querySelectorAll('.vopts button').forEach(x=>{if(JSON.stringify(opts[+x.dataset.i])===JSON.stringify(ans))x.classList.add('ok')});const fb=$('#gfb');fb.classList.remove('hid');
+  fb.innerHTML=`<b>${good?'Doğru!':'Doğru cevap yeşil çerçeveli olan.'}</b> ${kind==='ust'?'Yukarıdan bakınca yalnızca küp olan kareleri görürsün.':'Her sütunda en yüksek küp sayısı görünür; arkadaki küpler öndekilerin arkasında kalır.'}<div style="margin-top:10px"><button class="btn" id="gN">Devam</button></div>`;$('#gN').onclick=()=>{gi++;if(gi<8)nextG();else renderG()}}}
+
+/* ---------- BİLGİ YARIŞMASI: süreye karşı düello ---------- */
+const Q=[
+ ['3b',1,'Tinkercad nedir?',['Bilgisayar veya tablette 3 boyutlu tasarım yapılan kolay bir tasarım aracı','Bir programlama dili','Fotoğraf düzenleme programı','Bir 3B yazıcı markası'],'Hazır geometrik şekiller birleştirilerek özgün ürünler tasarlanır.'],
+ ['3b',1,'Tinkercad\'de karmaşık bir ürün nasıl oluşturulur?',['Basit geometrik şekillerin birleştirilmesiyle','Kâğıda çizip taratarak','Sadece renk değiştirerek','İnternetten hazır ürün indirerek'],'Küp + silindir + küre → yeni bir tasarım.'],
+ ['3b',1,'Tasarımdan çıkarılan bölüme ne ad verilir?',['Delik','Katı','Grup','Çalışma düzlemi'],'Katı eklenen, delik çıkarılan bölümdür.'],
+ ['3b',1,'Üç boyutlu (3D) bir cismin hangi ölçüleri vardır?',['En, boy ve derinlik','Sadece en ve boy','Sadece yükseklik','Renk ve ağırlık'],'x, y ve z eksenlerinde ölçüsü olan cisimler üç boyutludur.'],
+ ['3b',1,'Teknik resimdeki üç görünüş hangileridir?',['Ön, üst ve yan görünüş','Sağ, sol ve arka görünüş','İç, dış ve orta görünüş','Yakın, uzak ve geniş görünüş'],'Bir cisim ön, üst ve yan görünüşleriyle tanımlanır.'],
+ ['3b',1,'3B yazıcılar ne yapar?',['Üç boyutlu çizimi elle tutulabilen gerçek nesneye dönüştürür','Kâğıda renkli fotoğraf basar','Bilgisayar virüslerini temizler','Ses kaydı yapar'],'Plastik vb. malzemeden gerçek nesne üretir.'],
+ ['3b',1,'Telefon standı için uygun eğim aralığı hangisidir?',['15° – 30°','0° – 5°','45° – 60°','80° – 90°'],'Örnekte 25° kullanıldı.'],
+ ['3b',2,'Parçaları tek parça hâline getirmek için hangi kısayol kullanılır?',['Ctrl + G','Ctrl + C','Ctrl + Z','Ctrl + P'],'Gruplama sırasında delikler katıdan çıkarılır.'],
+ ['3b',2,'İyi bir tasarımın formülü hangisidir?',['Estetik + İşlev + Uygun ölçü','Renk + Fiyat + Reklam','Hız + Güç + Boyut','Logo + Slogan + Ambalaj'],'Güzel görünmek yetmez; işlevsel ve üretilebilir olmalı.'],
+ ['3b',2,'Koltuk sırtlığı için uygun eğim aralığı hangisidir?',['5° – 15°','25° – 40°','45° – 60°','90°'],'Sırtlık arkaya doğru hafif eğimli olmalıdır.'],
+ ['3b',2,'3B yazıcıda basmak için tasarım hangi biçimde dışa aktarılır?',['.STL','.MP3','.DOCX','.GIF'],'"Dışa aktar → 3B yazdır (.STL)".'],
+ ['3b',2,'Perspektif çizim nedir?',['İki boyutlu yüzeye üç boyutlu görsel etki kazandırma tekniği','Sadece ön görünüşü çizmek','Renkli boyama yöntemi','Bir CAD programının adı'],'Nesne ve mekânın görünümü belirli tekniklerle kâğıda aktarılır.'],
+ ['3b',2,'Sade arayüzü nedeniyle derste mimari ve mobilya tasarımı için önerilen 3B program hangisidir?',['SketchUp','Photoshop','Excel','Scratch'],'SketchUp sade arayüzlü bir 3B modelleme yazılımıdır.'],
+ ['3b',2,'Şarj kablosu deliğinin yarıçapı 6 mm ise çapı kaç mm olur?',['12 mm','6 mm','3 mm','36 mm'],'Çap = 2 × yarıçap.'],
+ ['3b',2,'3B yazıcıda malzeme nasıl şekillenir?',['Eritilip ince katmanlar hâlinde üst üste dizilerek','Taş gibi oyularak','Kalıba dökülüp dondurularak','Kâğıt katlanarak'],'Hareketli kol 2D katmanları üst üste dizer.'],
+ ['3b',3,'Otomotiv, havacılık ve gemi tasarımında çokça kullanılan CAD programı hangisidir?',['CATIA','Blender','Maya','SketchUp'],'CATIA daha çok taşıt tasarımına odaklanır.'],
+ ['3b',3,'Tamamen özgür yazılım olarak dağıtılan, içinde oyun motoru da bulunan 3B program hangisidir?',['Blender','AutoCAD','SolidWorks','CATIA'],'Blender modelleme, animasyon, oyun, ses ve video montajı yapabilir.'],
+ ['3b',3,'Sinema ve oyun sektöründe özellikle karakter animasyonunda kullanılan Autodesk programı?',['Maya','SolidWorks','SketchUp','CATIA'],'Maya güçlü bir 3B tasarım ve animasyon programıdır.'],
+ ['3b',3,'Önceleri daha çok 2D teknik çizim için kullanılan, bugün 3D modellemede de kullanılan program?',['AutoCAD','Blender','Maya','Tinkercad'],'AutoCAD 30 yılı aşkın süredir Autodesk tarafından geliştirilir.'],
+ ['3b',3,'Makine, mekatronik, plastik kalıp ve mobilyada tercih edilen CAD programı hangisidir?',['SolidWorks','Maya','Scratch','Blender'],'SolidWorks 3B modelleme ve optimizasyon için kullanılır.'],
+ ['3b',3,'3B yazıcıların en çok kullanıldığı alanlardan biri olan medikalde ne üretilir?',['Organ modelleri ve protezler','Ekmek','Kumaş','Elektrik'],'Cerrahlar ameliyat öncesi organ modellerini kullanır.'],
+ ['3b',3,'Delik olarak kullanılan silindirin yüksekliği ana gövdeye göre nasıl olmalıdır?',['Gövdeyi tamamen geçmeli','Gövdenin yarısı kadar olmalı','Gövdeye hiç değmemeli','Gövdeden kısa olmalı'],'Gövdeyi geçmezse delik açılmaz.'],
+ ['akilli',1,'Cep telefonunda tüm işlemleri yapan "ana beyin" hangisidir?',['İşlemci','Pil','Hoparlör','Kamera'],'İşlemci uygulamaları çalıştırır, verileri işler.'],
+ ['akilli',1,'Akıllı ürünlerin ortak çalışma sırası hangisidir?',['Algıla → İşle → Sonuç ver','Sonuç ver → Algıla → İşle','İşle → Sonuç ver → Algıla','Sadece algılar'],'Sensör algılar, işlemci işler, çıkış sonuç verir.'],
+ ['akilli',1,'Arabada yönü değiştirmeyi sağlayan parça hangisidir?',['Direksiyon','Akü','Radyatör','Yakıt deposu'],'Direksiyon yönü değiştirir.'],
+ ['akilli',1,'Uzaktan kumanda komutları televizyona nasıl gönderir?',['Görünmez kızılötesi ışıkla','Kabloyla','Ses dalgasıyla','Mıknatısla'],'Kızılötesi LED komutu ışık sinyali olarak gönderir.'],
+ ['akilli',1,'Dron nasıl havalanır?',['Pervanelerin havayı itmesiyle oluşan itme kuvvetiyle','Balon gazıyla','Kanat çırparak','Mıknatıs gücüyle'],'Motorlar pervaneyi döndürür.'],
+ ['akilli',2,'Cep telefonunda uygulama ve verileri geçici olarak saklayan parça hangisidir?',['Bellek (RAM)','Depolama','Pil','Anten'],'RAM geçici, depolama kalıcı saklar.'],
+ ['akilli',2,'Arabada motorun gücünü tekerleklere ileten parça hangisidir?',['Şanzıman','Radyatör','Akü','Direksiyon'],'Enerji şanzıman ile tekerleklere iletilir.'],
+ ['akilli',2,'Televizyonda şebeke elektriğini cihazın ihtiyacı olan enerjiye dönüştüren parça?',['Güç kartı','T-Con kartı','Hoparlör','Kasa'],'T-Con kartı ise bilgiyi ekrana iletir.'],
+ ['akilli',2,'Akıllı saatte kalp atışı ve hareket verisini toplayan parça?',['Sensör / haptik','Yan düğme','Termal yönetim','Kayış'],'Sensörler veri toplar, işlemci işler.'],
+ ['akilli',2,'İnternete bağlanıp uzaktan erişim sağlayan akıllı ürünlere örnek hangisidir?',['Akıllı ev sistemleri','Tahta sandalye','Kurşun kalem','Cetvel'],'ATM, navigasyon, uzaktan erişimli kameralar da örnektir.'],
+ ['akilli',3,'Dronda motorların hızını ayarlayan parça hangisidir?',['Hız kontrolcü (ESC)','Pervane','Kamera','Kumanda alıcısı'],'Uçuş kontrolcüsü hareketi yönetir, ESC hızı ayarlar.'],
+ ['akilli',3,'Uzaktan kumandada komutları düzenleyen "beyin" kısmı hangisidir?',['Entegre devre (mikrodenetleyici)','Silikon tuş takımı','Arka kapak','Pil yuvası'],'Mikrodenetleyici tüm işlemleri yönetir.'],
+ ['akilli',3,'Oyun kumandasında tetiğin ne kadar sıkıldığını hangi parçalar algılar?',['Mıknatıs ve sensör','Hoparlör','Işık çubuğu','Kulaklık girişi'],'Sensör sıkma miktarını sinyal olarak gönderir.'],
+ ['akilli',3,'Televizyonda ana karttan gelen bilgileri ekrana ileten kart hangisidir?',['T-Con kartı','Güç kartı','Soğutucu','LED arka aydınlatma'],'T-Con kartı ana kart ile ekran paneli arasındadır.'],
+ ['sensor',1,'Çevredeki fiziksel değişiklikleri (sıcaklık, ışık, uzaklık) algılayan cihazlara ne denir?',['Sensör','Hoparlör','Motor','Ekran'],'Diğer adları algılayıcı ve duyargadır.'],
+ ['sensor',1,'Hava kararınca kendiliğinden yanan lamba hangi sensörü kullanır?',['Işık sensörü (LDR)','Gaz sensörü','Parmak izi sensörü','Barometre'],'Fotoselli gece lambaları LDR ile çalışır.'],
+ ['sensor',1,'Park ederken engele yaklaşınca uyarı veren sistem hangi sensörü kullanır?',['Mesafe sensörü','Nem sensörü','Kalp atışı sensörü','Işık sensörü'],'Mesafe algılayıcılar uzaklığı ölçer.'],
+ ['sensor',1,'Otomatik kapıların sağladığı faydalardan biri hangisidir?',['Hijyen: kapı koluna dokunmak gerekmez','Elektriği tamamen ortadan kaldırır','Kapıyı daha ağır yapar','Gürültüyü artırır'],'Engelli bireylere kolaylık sağlar, içerideki ısıyı korur.'],
+ ['sensor',2,'Sensör değişikliği algılayınca röle üzerinden ne çalıştırır?',['Motor, ampul veya alarm gibi bir mekanizma','Sadece ekranı','Hiçbir şeyi','Sadece pili'],'Sensör küçük bir devreyi aktif eder; röle bağlı mekanizmayı çalıştırır.'],
+ ['sensor',2,'LDR devrede karanlıkta nasıl davranır (karanlıkta yanan lamba devresinde)?',['Kapalı bir anahtar gibi, akımı geçirir','Pil gibi enerji üretir','Hoparlör gibi ses çıkarır','Devreyi kalıcı olarak keser'],'Karanlığa duyarlı bir anahtar gibidir.'],
+ ['sensor',2,'"Termistör" kelimesi hangi iki kelimenin birleşimidir?',['Term (sıcaklık) + rezistör (direnç)','Termos + motor','Terim + istor','Tren + motor'],'Direnci sıcaklıkla değişen malzemedir.'],
+ ['sensor',2,'Telefon görüşmesinde kulağa yaklaşınca ekranı kapatan sensör?',['Yakınlık sensörü','Jiroskop','Barometre','Hall sensörü'],'Güç tüketimini azaltır.'],
+ ['sensor',3,'PIR sensörü neyi algılar?',['Vücut sıcaklığının yaydığı kızılötesi ışınımı','Havadaki gazı','Toprağın nemini','Ses dalgalarını'],'Fresnel lensi algılama alanında aktif ve pasif noktalar oluşturur.'],
+ ['sensor',3,'İnce duvar, alçıpan ve cam arkasındaki hareketi bile algılayabilen sensör türü?',['Yüksek frekans (radar) sensörü','LDR','Termistör','Nem sensörü'],'5,8 GHz dalga gönderir, yankı süresini ölçer.'],
+ ['sensor',3,'Telefonun kılıf kapağı açılınca ekranı yakan sensör hangisidir?',['Hall sensörü','Barometre','Jiroskop','RGB ortam ışığı sensörü'],'Hall sensörü kapak durumunu algılar.'],
+ ['sensor',3,'Hareket sensörü ilk olarak hangi amaçla üretilmiştir (1987, Steinel)?',['Aydınlatma','Oyun','Tıp','Uzay araştırması'],'Bugün enerji tasarrufu için birçok alanda kullanılır.'],
+ ['sensor',3,'Yönleri (kuzey, güney, doğu, batı) saptayan telefon sensörü?',['Jeomanyetik sensör','Yakınlık sensörü','Kalp atışı sensörü','Hall sensörü'],'Harita ile birlikte yön tayini yapar.'],
+ ['tanitim',1,'İnovatif ürün nedir?',['Bir ihtiyaca yeni veya geliştirilmiş çözüm sunan ürün','En pahalı ürün','En eski ürün','Sadece güzel görünen ürün'],'Yenilik işlevde, kullanımda, tasarımda veya faydada olabilir.'],
+ ['tanitim',1,'Markanın mesajını kısa ve akılda kalıcı biçimde anlatan söz hangisidir?',['Slogan','Logo','Tipografi','Ambalaj'],'Örnek: "Minik Dostlar İçin Temiz Yarınlar".'],
+ ['tanitim',1,'Ürünü koruyan ve tanıtımına katkı sağlayan tasarım hangisidir?',['Ambalaj','Slogan','Renk','Marka söylemi'],'Ambalaj hem korur hem tanıtır.'],
+ ['tanitim',2,'Bitkinin su ihtiyacını algılayarak sulayan saksı hangisine örnektir?',['İnovatif (akıllı) ürün','Slogan','Halkla ilişkiler','Ambalaj'],'Bir ihtiyaca yeni bir çözüm sunar.'],
+ ['tanitim',2,'Memnun bir müşterinin ürünü arkadaşına önermesi hangi pazarlama türüdür?',['Ağızdan ağza pazarlama','Nöropazarlama','Doğrudan pazarlama','Reklam'],'Kullanıcılar ürünü başkalarına tavsiye eder.'],
+ ['tanitim',2,'Çoklu ortam sunumunun ilk aşaması hangisidir?',['Planlama','Uygulama','Değerlendirme','Tasarlama'],'Planlama → Tasarlama → Uygulama → Değerlendirme.'],
+ ['tanitim',3,'SWOT analizinde "T" harfi neyi ifade eder?',['Tehditler','Tasarım','Teknoloji','Tanıtım'],'S güçlü, W zayıf yönler, O fırsatlar, T tehditler.'],
+ ['tanitim',3,'Bir bilgi internette veya reklamda yer alıyorsa ne söylenebilir?',['Kesin doğru olduğu anlamına gelmez, doğrulanmalıdır','Kesinlikle doğrudur','Kesinlikle yanlıştır','Kaynağa bakmaya gerek yoktur'],'Başka güvenilir kaynaklarla karşılaştırılmalıdır.']
+];
+const QT={1:25,2:18,3:12};
+let qm=2,qt='hepsi',qn=10,qs=[],qi=0,qsc=[0,0],qst=[null,null],qfirst=-1,qend=0,qtimer=null,qdone=false,qnames=store('tt_names')||['Oyuncu 1','Oyuncu 2'];
+function stopClock(){if(qtimer){clearInterval(qtimer);qtimer=null}}
+function newQuiz(){stopClock();let pool=Q.filter(q=>(qt==='hepsi'||q[0]===qt)&&(LV===1?q[1]===1:LV===2?q[1]<=2:q[1]>=2));
+ if(pool.length<qn)pool=pool.concat(shuffle(Q.filter(q=>(qt==='hepsi'||q[0]===qt)&&!pool.includes(q))));
+ const k=LV===1?3:4;qs=shuffle(pool).slice(0,qn).map(q=>{const o=[q[3][0],...shuffle(q[3].slice(1)).slice(0,k-1)];return{t:q[2],c:q[3][0],o,a:q[4]}});qi=0;qsc=[0,0];renderStart()}
+function renderStart(){const el=$('#qz');
+ el.innerHTML=`<div class="cardx" style="text-align:center;max-width:820px;margin:0 auto"><p class="qtext">${qm===2?'Süreye karşı düello':'Süreye karşı tek oyuncu'}</p><p>${qs.length} soru · her soru ${QT[LV]} saniye · ${LVN[LV]} seviye</p>
+ ${qm===2?`<div class="fields" style="max-width:520px;margin:12px auto"><div><label for="n1">Sol oyuncu</label><input id="n1" maxlength="16" value="${esc(qnames[0])}"></div><div><label for="n2">Sağ oyuncu</label><input id="n2" maxlength="16" value="${esc(qnames[1])}"></div></div>`:''}
+ <div class="qctl"><button class="btn g" id="qGo" style="font-size:22px;padding:12px 28px">Başla</button><button class="btn alt" id="qFs">Tam ekran</button></div></div>`;
+ $('#qGo').onclick=()=>{if(qm===2){qnames=[$('#n1').value.trim()||'Oyuncu 1',$('#n2').value.trim()||'Oyuncu 2'];store('tt_names',qnames)}startQ()};$('#qFs').onclick=fsToggle}
+function fsToggle(){const w=$('#qwrap');try{if(document.fullscreenElement)document.exitFullscreen();else w.requestFullscreen().catch(()=>{})}catch(e){}}
+function plHTML(p){const q=qs[qi],c=p?'var(--or)':'var(--blue)',ord=q.ord[p];
+ return `<div class="pl" id="pl${p}" style="--c:${c}"><header><b style="font:800 22px 'Baloo 2'">${esc(qm===2?qnames[p]:'Puan')}</b><span class="pts" id="pts${p}">${qsc[p]}</span></header><div class="opts">${ord.map(i=>`<button data-p="${p}" data-i="${i}">${esc(q.o[i])}</button>`).join('')}</div><div class="st" id="st${p}"></div></div>`}
+function startQ(){stopClock();const q=qs[qi];q.ord=[shuffle(q.o.map((_,i)=>i)),shuffle(q.o.map((_,i)=>i))];qst=[null,null];qfirst=-1;qdone=false;
+ const el=$('#qz');el.innerHTML=`<div class="qhead"><div class="qtop" style="justify-content:center;gap:20px"><span>Soru ${qi+1} / ${qs.length}</span>${lvTag(LV)}</div><p class="qtext">${esc(q.t)}</p><div class="clock"><span id="qsec">${QT[LV]}</span><div class="bar"><i id="qbar" style="width:100%"></i></div></div></div>
+  <div class="${qm===2?'duel':''}" style="${qm===2?'':'max-width:720px;margin:0 auto'}">${plHTML(0)}${qm===2?plHTML(1):''}</div><div class="fb hid" id="qfb" style="max-width:900px;margin:14px auto 0"></div><div class="qctl" id="qctl"></div>`;
+ el.querySelectorAll('.pl .opts').forEach(o=>o.addEventListener('pointerdown',ans));
+ qend=performance.now()+QT[LV]*1000;qtimer=setInterval(tick,100)}
+function left(){return Math.max(0,(qend-performance.now())/1000)}
+function tick(){const l=left(),s=$('#qsec'),b=$('#qbar');if(!s){stopClock();return}s.textContent=Math.ceil(l);b.style.width=(l/QT[LV]*100)+'%';b.classList.toggle('warn',l<5);if(l<=0)finishQ()}
+function ans(e){const b=e.target.closest('button');if(!b||qdone)return;e.preventDefault();const p=+b.dataset.p;if(qst[p]!==null)return;const q=qs[qi],good=q.o[+b.dataset.i]===q.c,l=left(),pl=$('#pl'+p);
+ pl.classList.add('lock');b.classList.add(good?'ok':'no');
+ if(good){let pts=10+Math.ceil(l);if(qfirst<0&&qm===2){qfirst=p;pts+=3}qst[p]=pts;qsc[p]+=pts;$('#st'+p).textContent=`Doğru! +${pts} puan (${(QT[LV]-l).toFixed(1)} sn)`}
+ else{qst[p]=-3;qsc[p]=Math.max(0,qsc[p]-3);$('#st'+p).textContent='Yanlış, −3 puan. Bu soruda kilitlendin.'}
+ $('#pts'+p).textContent=qsc[p];
+ if(qm===1||qst.every(x=>x!==null))finishQ()}
+function finishQ(){if(qdone)return;qdone=true;stopClock();const q=qs[qi];
+ $$('.pl').forEach((pl,p)=>{pl.classList.add('lock');pl.querySelectorAll('button').forEach(x=>{if(q.o[+x.dataset.i]===q.c)x.classList.add('ok')});if(qst[p]===null)$('#st'+p).textContent='Süre doldu.'});
+ const fb=$('#qfb');fb.classList.remove('hid');fb.innerHTML=`<b>Doğru cevap: ${esc(q.c)}</b> · ${esc(q.a)}`;
+ $('#qctl').innerHTML=`<button class="btn" id="qNext" style="font-size:20px">${qi+1<qs.length?'Sonraki soru':'Sonucu gör'}</button>`;$('#qNext').onclick=()=>{qi++;qi<qs.length?startQ():endQ()};$('#qNext').focus()}
+function endQ(){stopClock();const el=$('#qz');let r;
+ if(qm===2){r=qsc[0]===qsc[1]?'Berabere!':`${qsc[0]>qsc[1]?qnames[0]:qnames[1]} kazandı!`}else{r=`${qsc[0]} puan`;const n=Math.round(qsc[0]/40);if(n)addStars(n)}
+ el.innerHTML=`<div class="cardx" style="text-align:center;max-width:820px;margin:0 auto"><p class="qtext" style="font-size:clamp(30px,5vw,54px)">${esc(r)}</p>${qm===2?`<div class="teams"><div class="team" style="background:var(--blue)">${esc(qnames[0])} · ${qsc[0]}</div><div class="team" style="background:var(--or);color:#13203a">${esc(qnames[1])} · ${qsc[1]}</div></div>`:''}<div class="qctl"><button class="btn g" id="qAgain" style="font-size:20px">Rövanş</button></div></div>`;$('#qAgain').onclick=newQuiz}
+function seg(id,attr,fn){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;$$(id+' button').forEach(x=>x.classList.toggle('on',x===b));fn(b.dataset[attr]);newQuiz()}}
+seg('#qMode','m',v=>qm=+v);seg('#qTopic','t',v=>qt=v);seg('#qLen','n',v=>qn=+v);
+
+function refreshAll(){if(R)renderMis();renderLab();newSQ();newG();newParca();newSet();newQuiz()}
+paintLv();renderCirc();renderLab();newSQ();newG();newParca();newSet();newQuiz();route();
+}
+</script>
+</body>
+</html>

@@ -67,6 +67,8 @@ const IC = {
  yillik:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M7 13h2M11 13h2M15 13h2M7 17h2M11 17h2"/>',
  dersplani:'<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h6"/>',
  takip:'<path d="M9 6h12M9 12h12M9 18h12"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18h4"/>',
+ 'atolye8':'<path d="M12 2l8 4.5v9L12 20l-8-4.5v-9z"/><path d="M4 6.5l8 4.5 8-4.5M12 11v9"/><circle cx="18.5" cy="19.5" r="2.5"/>',
+ 'eokul':'<rect x="3" y="4" width="12" height="9" rx="1"/><path d="M1 16h16"/><path d="M16 8a4 4 0 0 1 6 3.5A3 3 0 0 1 20 17h-3"/><path d="M19 11l-2 2 2 2"/><path d="M6 8h6M6 10.5h4"/>',
  'quiz-tahta':'<rect x="2" y="3" width="20" height="13" rx="1"/><path d="M12 16v3M7 22l5-3 5 3"/><path d="M10 7.5a2 2 0 0 1 4 .5c0 1.5-2 1.5-2 3M12 13h.01"/>',
  canta:'<rect x="3" y="8" width="18" height="13" rx="3"/><path d="M8.5 8V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V8M3 13h18M10.5 13v2h3v-2"/>',
  unite:'<path d="M3 5.5C5 4 8 4 12 6c4-2 7-2 9-.5V19c-2-1.5-5-1.5-9 .5-4-2-7-2-9-.5z"/><path d="M12 6v13.5"/>'
@@ -98,7 +100,8 @@ const GAMES = [
   ['avci', 'Kavram Avcısı', 'Tanımı okuyun, harf harf kavramı tahmin edin.'],
   ['hafiza', 'Biyomimikri Hafıza', 'Ürünü, esinlendiği canlıyla eşleyen kart çevirme oyunu.'],
   ['sirala', 'Süreç Sıralama', 'Tasarım ve mühendislik süreç adımlarını doğru sıraya dizin.'],
-  ['siniflandir', 'Sınıflandır', 'Enerji kaynakları, taşıtlar, eleman-ilke, fikrî haklar.']
+  ['siniflandir', 'Sınıflandır', 'Enerji kaynakları, taşıtlar, eleman-ilke, fikrî haklar.'],
+  ['atolye8', 'Tasarım Atölyesi (8. sınıf)', '3B tasarım, akıllı ürünler, sensörler, inovatif ürün ve tanıtım bölümleriyle Levent Şanlı\'nın atölye oyunu.']
 ];
 const APPS = [
   ['surec', 'Tasarım Süreci Rehberi', 'Problemden sunuma yedi adımda yönlendiren proje defteri.'],
@@ -124,7 +127,8 @@ const TOOLS = [
   ['yillik', 'Yıllık Plan', '2026-2027 takvimine göre hafta hafta ünite dağılımı.'],
   ['dersplani', 'Ders Planı Hazırlayıcı', 'Ünite, çıktı ve etkinlik seçin; plan metni hazır.'],
   ['takip', 'Öğrenme Çıktısı Takibi', 'Şube bazında işlenen çıktıları işaretleyin.'],
-  ['quiz-tahta', 'Tahtada Yarışma', 'Bilgi yarışmasını akıllı tahtada büyük yazıyla açın.']
+  ['quiz-tahta', 'Tahtada Yarışma', 'Bilgi yarışmasını akıllı tahtada büyük yazıyla açın.'],
+  ['eokul', 'E-Okul Veri Aktarma', 'E-okul notlarını yapıştırın; proje ve ders içi katılım ölçekleri hazır, e-okula geri kopyalayın.']
 ];
 const cards = list => `<div class="grid">${list.map(([h, t, d]) => `<a class="card" href="#${h}"><div class="icw">${ic(h)}</div><h3>${t}</h3><div class="mute small">${d}</div></a>`).join('')}</div>`;
 
@@ -142,7 +146,7 @@ const weekUnit = sn => {
   let acc = 0; for (const u of T.units.filter(x => x.s == sn)) { const w = Math.ceil(u.saat / h); if (k < acc + w) return { u, wk: k - acc + 1, of: w }; acc += w; }
   return { rest: 1 };
 };
-const SKILLS = [['dersplani', 'Ders planı hazırla'], ['yillik', 'Yıllık plan'], ['quiz-tahta', 'Tahtada yarışma'], ['secici', 'Rastgele öğrenci seç'], ['gruplar', 'Grup oluştur'], ['sayac', 'Sayaç'], ['puan', 'Puan tablosu'], ['rubrik', 'Rubrik ve not'], ['takip', 'Çıktı takibi'], ['eskiz', 'Eskiz tahtası']];
+const SKILLS = [['eokul', 'E-Okul veri aktarma'], ['dersplani', 'Ders planı hazırla'], ['yillik', 'Yıllık plan'], ['quiz-tahta', 'Tahtada yarışma'], ['secici', 'Rastgele öğrenci seç'], ['gruplar', 'Grup oluştur'], ['sayac', 'Sayaç'], ['puan', 'Puan tablosu'], ['rubrik', 'Rubrik ve not'], ['takip', 'Çıktı takibi'], ['eskiz', 'Eskiz tahtası']];
 let voice = S.get('ses', true);
 const speak = (t, cb) => { if (!voice) return cb && cb(); try { const u = new SpeechSynthesisUtterance(t); u.lang = 'tr-TR'; u.onend = cb; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { cb && cb(); } };
 R.ana = () => {
@@ -193,6 +197,7 @@ R.uniteler = () => {
   const draw = () => {
     V.innerHTML = band(`<h1>Üniteler</h1><p class="mute">Her ünitede öğrenme çıktıları, anahtar kavramlar, içerik çerçevesi, hazır etkinlikler ve ünite testi bulunur.</p>
     <div class="seg" style="margin:8px 0 20px"><button data-s="7" class="${s == 7 ? 'on' : ''}">7. sınıf · 72 saat</button><button data-s="8" class="${s == 8 ? 'on' : ''}">8. sınıf · 72 saat</button></div>
+    ${s == 8 ? `<a class="card" href="#atolye8" style="display:flex;gap:14px;align-items:center;margin-bottom:16px;border-color:var(--y)"><div class="icw">${ic('atolye8')}</div><div><h3 style="margin:0">Tasarım Atölyesi Oyunu</h3><div class="mute small">8. sınıflar için: 3B tasarım, akıllı ürünler, sensörler, inovatif ürün ve tanıtım.</div></div></a>` : ''}
     <div class="ulist">${unitRows(s)}</div><p class="note" style="margin-top:14px">Yıllık 72 saatin 70 saati ünitelere, 2 saati okul temelli planlamaya ayrılmıştır.</p>`);
     $$('.seg button').forEach(b => b.onclick = () => { s = +b.dataset.s; S.set('sinif', s); draw(); });
   };
@@ -807,6 +812,13 @@ R.rubrik = () => {
 };
 
 /* ---------- TOOL: yearly plan ---------- */
+/* E-Okul Veri Aktarma: Levent Şanlı'nın ayrı aracı, Çanta içinde tam ekran çalışır (eokul/index.html) */
+const embed = (src, title, back, backLabel) => {
+  V.innerHTML = `<section style="max-width:1240px;margin:0 auto;padding:10px 16px"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><a class="btn sm alt" href="#${back}">‹ ${backLabel}</a><a class="btn sm alt" href="${src}" target="_blank" rel="noopener">Ayrı pencerede aç ↗</a></div>
+  <iframe src="${src}" title="${title}" allow="fullscreen" style="width:100%;height:calc(100vh - 150px);min-height:560px;border:1px solid var(--line);border-radius:14px;background:#0b0b0c;display:block"></iframe></section>`;
+};
+R.eokul = () => embed('eokul/index.html', 'E-Okul Veri Aktarma Sistemi', 'ogretmen', 'Öğretmen araçları');
+R.atolye8 = () => embed('atolye8/index.html', 'Tasarım Atölyesi Oyunu', 'oyunlar', 'Ders oyunları');
 R.yillik = () => {
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const par = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -917,10 +929,10 @@ const initAuth = async () => {
   try { await fetch(`https://${cfg.authDomain}/__/firebase/init.json`, { mode: 'no-cors', cache: 'no-store' }); } catch (e) { A.mode = 'onizleme'; return; }
   try {
     for (const m of ['app', 'auth', 'firestore']) await loadJS(`https://cdn.jsdelivr.net/npm/firebase@${FBV}/firebase-${m}-compat.js`);
-    const app = firebase.initializeApp(cfg); A.fb = { auth: app.auth(), db: app.firestore() };
+    const app = firebase.initializeApp(cfg); A.fb = { auth: app.auth(), db: app.firestore() }; window.TTC_FB = { db: A.fb.db, user: null };
     A.fb.auth.languageCode = 'tr';
     await new Promise(res => A.fb.auth.onAuthStateChanged(async u => {
-      A.user = u; A.admin = !!u && await isAdmin(u); A.prof = null;
+      A.user = u; if (window.TTC_FB) window.TTC_FB.user = u; A.admin = !!u && await isAdmin(u); A.prof = null;
       if (u && !A.admin) { try { const d = await A.fb.db.doc('ogretmenler/' + u.uid).get(); A.prof = d.exists ? d.data() : A.prof; } catch (e) {} }
       A.mode = 'firebase'; navUser(); res(); route();
     }));
