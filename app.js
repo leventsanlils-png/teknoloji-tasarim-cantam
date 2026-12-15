@@ -148,6 +148,13 @@ const weekUnit = sn => {
   let acc = 0; for (const u of T.units.filter(x => x.s == sn)) { const w = Math.ceil(u.saat / h); if (k < acc + w) return { u, wk: k - acc + 1, of: w }; acc += w; }
   return { rest: 1 };
 };
+/* Levent Şanlı'nın kendi uygulamaları (Çanta'ya gömülü) */
+const MINE = [
+  ['eokul', 'E-Okul Veri Aktarma', 'E-okul notlarını yapıştırın; proje ve ders içi katılım ölçekleri hazır, e-okula geri kopyalayın.', 'Öğretmen · ölçek ve not aktarma'],
+  ['atolye8', 'Tasarım Atölyesi Oyunu', '3B tasarım, akıllı ürünler, sensörler, inovatif ürün ve tanıtım bölümleriyle atölye oyunu.', '8. sınıf · oyun'],
+  ['turnuva7', 'Tasarım ve Teknoloji Turnuvası', '1. ünite için 2-4 oyunculu, süreye karşı takımlı turnuva.', '7. sınıf · oyun']
+];
+R.uygulamalarim = () => V.innerHTML = band(`<h1>Benim Uygulamalarım</h1><p class="mute">Levent Şanlı'nın hazırladığı uygulamalar. Her biri Çanta'nın içinde açılır; akıllı tahta için "Ayrı pencerede aç" düğmesini kullanın.</p>${cards(MINE)}`);
 const SKILLS = [['eokul', 'E-Okul veri aktarma'], ['dersplani', 'Ders planı hazırla'], ['yillik', 'Yıllık plan'], ['quiz-tahta', 'Tahtada yarışma'], ['secici', 'Rastgele öğrenci seç'], ['gruplar', 'Grup oluştur'], ['sayac', 'Sayaç'], ['puan', 'Puan tablosu'], ['rubrik', 'Rubrik ve not'], ['takip', 'Çıktı takibi'], ['eskiz', 'Eskiz tahtası']];
 let voice = S.get('ses', true);
 const speak = (t, cb) => { if (!voice) return cb && cb(); try { const u = new SpeechSynthesisUtterance(t); u.lang = 'tr-TR'; u.onend = cb; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { cb && cb(); } };
@@ -172,7 +179,9 @@ R.ana = () => {
    <div class="row" style="margin-top:10px">${[['Bu haftanın dersi', 'hafta'], ['Quiz başlat', 'quiz'], ['Öğrenci seç', 'secici'], ['Sayaç 5 dk', 'sayac']].map(b => `<button class="btn sm alt qa" data-q="${b[1]}">${b[0]}</button>`).join('')}</div>
    <form class="cmd" id="cmd"><input id="aq" placeholder="Komutunu yaz… örn. enerji testi, 8. sınıf 4. ünite, yıllık plan" aria-label="Komut" autocomplete="off"><button class="btn" aria-label="Gönder">→</button></form>
   </div>
-  <div class="dr"><h2 class="gold">Günüm</h2><p class="note" style="margin-top:-6px">Bu haftanın üniteleri MEB 2026-27 takvimine göre.</p>
+  <div class="dr"><h2 class="gold">Benim Uygulamalarım</h2>
+   ${MINE.map(k => `<a class="day" href="#${k[0]}"><span class="dot"></span><span><b>${esc(k[1])}</b><br><span class="small">${esc(k[3])}</span></span></a>`).join('')}
+   <h2 class="gold" style="margin-top:18px">Günüm</h2><p class="note" style="margin-top:-6px">Bu haftanın üniteleri MEB 2026-27 takvimine göre.</p>
    ${DAY.map((d, i) => `<a class="day ${i == 1 + (sn == 8) ? 'on' : ''}" href="${d[2]}"><span class="dot"></span><span><b>${esc(d[0])}</b><br><span class="small">${esc(d[1])}</span></span></a>`).join('')}
    <h2 class="gold" style="margin-top:18px">Hızlı araçlar</h2>${SKILLS.map(k => `<a class="skill" href="#${k[0]}">▶ ${k[1]}</a>`).join('')}
   </div></section>`;
@@ -817,12 +826,13 @@ R.rubrik = () => {
 /* ---------- TOOL: yearly plan ---------- */
 /* E-Okul Veri Aktarma: Levent Şanlı'nın ayrı aracı, Çanta içinde tam ekran çalışır (eokul/index.html) */
 const embed = (src, title, back, backLabel) => {
+  src += '?v=202612150556';
   V.innerHTML = `<section style="max-width:1240px;margin:0 auto;padding:10px 16px"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><a class="btn sm alt" href="#${back}">‹ ${backLabel}</a><a class="btn sm alt" href="${src}" target="_blank" rel="noopener">Ayrı pencerede aç ↗</a></div>
   <iframe src="${src}" title="${title}" allow="fullscreen" style="width:100%;height:calc(100vh - 150px);min-height:560px;border:1px solid var(--line);border-radius:14px;background:#0b0b0c;display:block"></iframe></section>`;
 };
-R.eokul = () => embed('eokul/index.html', 'E-Okul Veri Aktarma Sistemi', 'ogretmen', 'Öğretmen araçları');
-R.turnuva7 = () => embed('turnuva7/index.html', 'Tasarım ve Teknoloji Turnuvası', 'oyunlar', 'Ders oyunları');
-R.atolye8 = () => embed('atolye8/index.html', 'Tasarım Atölyesi Oyunu', 'oyunlar', 'Ders oyunları');
+R.eokul = () => embed('eokul/index.html', 'E-Okul Veri Aktarma Sistemi', 'uygulamalarim', 'Benim Uygulamalarım');
+R.turnuva7 = () => embed('turnuva7/index.html', 'Tasarım ve Teknoloji Turnuvası', 'uygulamalarim', 'Benim Uygulamalarım');
+R.atolye8 = () => embed('atolye8/index.html', 'Tasarım Atölyesi Oyunu', 'uygulamalarim', 'Benim Uygulamalarım');
 R.yillik = () => {
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const par = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -1040,7 +1050,7 @@ const route = () => {
   V.oninput = V.onchange = null;
   const h = (location.hash || '#ana').slice(1), [p, a, b] = h.split('-');
   if (GATE(p)) { $$('#nav a').forEach(x => x.classList.remove('on')); return; }
-  const sec = { giris: 'x', cikis: 'x', yonetim: 'yonetim', ana: 'ana', uniteler: 'unite', unite: 'unite', oyunlar: 'oyun', ogrenci: 'ogrenci', ogretmen: 'ogretmen' }[p] || (GAMES.some(g => g[0] == p) ? 'oyun' : APPS.some(g => g[0] == p) ? 'ogrenci' : 'ogretmen');
+  const sec = { giris: 'x', cikis: 'x', yonetim: 'yonetim', ana: 'ana', uniteler: 'unite', unite: 'unite', oyunlar: 'oyun', ogrenci: 'ogrenci', ogretmen: 'ogretmen', uygulamalarim: 'benim', eokul: 'benim', atolye8: 'benim', turnuva7: 'benim' }[p] || (GAMES.some(g => g[0] == p) ? 'oyun' : APPS.some(g => g[0] == p) ? 'ogrenci' : 'ogretmen');
   $$('#nav a').forEach(x => x.classList.toggle('on', x.dataset.s == sec));
   if (p == 'quiz' && a == 'tahta') R.quiz(null, null, true);
   else if (R[p] && p[0] != '_') R[p](a, b); else R.ana();
