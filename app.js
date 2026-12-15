@@ -912,6 +912,8 @@ const initAuth = async () => {
   let cfg = window.FIREBASE_CONFIG && window.FIREBASE_CONFIG.apiKey ? window.FIREBASE_CONFIG : null;
   if (!cfg && location.protocol == 'https:' && !/claude\.ai|claudeusercontent/.test(location.host)) { try { const r = await fetch('/__/firebase/init.json'); if (r.ok) cfg = await r.json(); } catch (e) {} }
   if (!cfg) { A.mode = 'onizleme'; return; }
+  /* claude.ai önizlemesi gibi dış bağlantıların kapalı olduğu yerlerde önizleme modunda kal */
+  try { await fetch(`https://${cfg.authDomain}/__/firebase/init.json`, { mode: 'no-cors', cache: 'no-store' }); } catch (e) { A.mode = 'onizleme'; return; }
   try {
     for (const m of ['app', 'auth', 'firestore']) await loadJS(`https://cdn.jsdelivr.net/npm/firebase@${FBV}/firebase-${m}-compat.js`);
     const app = firebase.initializeApp(cfg); A.fb = { auth: app.auth(), db: app.firestore() };
