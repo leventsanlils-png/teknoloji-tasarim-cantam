@@ -25,7 +25,8 @@ Kurulum gerekmez: `index.html` dosyasını tarayıcıda açmak yeterlidir. Kayde
 
 ## Hesaplar (Firebase)
 - **Öğretmen girişi:** Öğretmenler "Hesap Oluştur" ile ad, okul, e-posta ve şifreyle kendi hesabını açar; sonra e-posta ve şifreyle girer. "Şifremi unuttum" sıfırlama e-postası gönderir.
-- **Yönetici girişi:** E-posta ve şifre sorulur. Yönetici hesabı Firebase konsolunda bir kez oluşturulur: Authentication → Users → Add user ile kendi e-postanız ve şifreniz, ardından Firestore'da `yoneticiler` koleksiyonunda belge kimliği o kullanıcının **User UID** değeri olan bir belge (içine `rol: "yonetici"` alanı yeterli). E-posta ve şifre kodda ya da depoda tutulmaz.
+- **Google ile giriş:** Üç sekmede de "Google ile" düğmesi var (Firebase'de Authentication → Sign-in method → Google açık olmalı). Öğretmen ilk Google girişinde kaydı kendiliğinden açılır.
+- **Yönetici girişi:** Google hesabıyla ya da e-posta ve şifreyle. Yönetici hesabı Firebase konsolunda bir kez oluşturulur: Authentication → Users → Add user ile kendi e-postanız ve şifreniz, ardından Firestore'da `yoneticiler` koleksiyonunda belge kimliği o kullanıcının **User UID** değeri olan bir belge (içine `rol: "yonetici"` alanı yeterli). E-posta ve şifre kodda ya da depoda tutulmaz.
 - **Yönetim paneli:** Kayıtlı öğretmenleri listeler, hesapları açar veya kapatır.
 - Firebase konsolunda Authentication → Sign-in method bölümünden **E-posta/Şifre** açılmalı ve bir **Firestore** veritabanı oluşturulmalıdır. Erişim kuralları `firestore.rules` dosyasındadır.
 - Firebase Hosting'de ayarlar otomatik okunur. Başka bir yerde (ör. GitHub Pages) yayınlarken `firebase-config.js` dosyasına web uygulaması ayarlarını yazın.
