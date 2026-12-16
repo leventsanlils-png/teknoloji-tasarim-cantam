@@ -269,7 +269,7 @@ const speak = (t, cb) => {
   if (!voice || !window.speechSynthesis) return cb && cb();
   try {
     speechSynthesis.cancel();
-    const parts = String(t).replace(/\s+/g, ' ').match(/[^.!?;:]+[.!?;:]*/g)?.map(x => x.trim()).filter(Boolean).slice(0, 12) || [t];
+    const parts = String(t).replace(/\s+/g, ' ').match(/[^.!?]+[.!?]*/g)?.map(x => x.trim()).filter(Boolean).slice(0, 12) || [t];
     const v = vTR();
     parts.forEach((p, i) => { const u = new SpeechSynthesisUtterance(p); u.lang = 'tr-TR'; if (v) u.voice = v; if (i == parts.length - 1) { u.onend = cb; u.onerror = cb; } speechSynthesis.speak(u); });
   } catch (e) { cb && cb(); }
