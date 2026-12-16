@@ -85,12 +85,6 @@ const heroHUD = () => `<div class="hud" aria-label="Çanta komuta halkası">
  ${ORBS.map((o, i) => { const t = (i / ORBS.length) * Math.PI * 2 - Math.PI / 2; return `<a class="orb" href="#${o[0]}" style="left:${50 + 42 * Math.cos(t)}%;top:${50 + 42 * Math.sin(t)}%">${ic(o[1])}<span>${o[2]}</span></a>`; }).join('')}
 </div>`;
 const norm = x => x.toLocaleLowerCase('tr-TR').replace(/[^a-zçğıöşü0-9 ]/g, ' ');
-const INDEX = () => [
-  ...T.units.map(u => ({ h: `unite-${u.s}-${u.n}`, i: `u${u.s}-${u.n}`, t: `${u.s}. sınıf ${u.n}. ünite: ${uname(u)}`, k: norm(`${u.s} sınıf ${u.n} ünite ${u.ad} ${u.kav.join(' ')} ${u.oc.map(o => o[0]).join(' ')}`) })),
-  ...T.units.map(u => ({ h: `quiz-${u.s}-${u.n}`, i: 'quiz', t: `${uname(u)} testi`, k: norm(`test quiz soru yarışma sınav ${u.s} sınıf ${u.n} ünite ${u.ad} ${u.kav.join(' ')}`) })),
-  ...[...GAMES, ...APPS, ...TOOLS].map(([h, t, d]) => ({ h, i: h, t, k: norm(`${t} ${d} ${h}`) }))
-];
-const ask = q => { const w = norm(q).split(' ').filter(x => x.length > 1); if (!w.length) return []; return INDEX().map(x => ({ ...x, sc: w.reduce((a, t) => a + (x.k.includes(t) ? (x.t.toLocaleLowerCase('tr-TR').includes(t) ? 3 : 1) : 0), 0) })).filter(x => x.sc).sort((a, b) => b.sc - a.sc).slice(0, 5); };
 const greet = () => { const h = new Date().getHours(); return (h < 6 ? 'İyi geceler' : h < 12 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar') + ' Levent Hocam. Bugün hangi dersi hazırlıyoruz?'; };
 
 /* ---------- catalogue ---------- */
@@ -156,8 +150,143 @@ const MINE = [
 ];
 R.uygulamalarim = () => V.innerHTML = band(`<h1>Benim Uygulamalarım</h1><p class="mute">Levent Şanlı'nın hazırladığı uygulamalar. Her biri Çanta'nın içinde açılır; akıllı tahta için "Ayrı pencerede aç" düğmesini kullanın.</p>${cards(MINE)}`);
 const SKILLS = [['eokul', 'E-Okul veri aktarma'], ['dersplani', 'Ders planı hazırla'], ['yillik', 'Yıllık plan'], ['quiz-tahta', 'Tahtada yarışma'], ['secici', 'Rastgele öğrenci seç'], ['gruplar', 'Grup oluştur'], ['sayac', 'Sayaç'], ['puan', 'Puan tablosu'], ['rubrik', 'Rubrik ve not'], ['takip', 'Çıktı takibi'], ['eskiz', 'Eskiz tahtası']];
+/* ---------- JARVIS: Çanta'daki tüm bilgilerden soru-cevap (çevrimdışı, yapay zekâ servisi yok) ---------- */
 let voice = S.get('ses', true);
-const speak = (t, cb) => { if (!voice) return cb && cb(); try { const u = new SpeechSynthesisUtterance(t); u.lang = 'tr-TR'; u.onend = cb; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { cb && cb(); } };
+const fold = x => String(x ?? '').toLocaleLowerCase('tr-TR').replace(/[çğıöşüâîû]/g, c => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' }[c])).replace(/[^a-z0-9]+/g, ' ').trim();
+const STOP = new Set('ne nedir nelerdir neler nedr nasil nasildir hangi hangisi hangileri hangisidir bir ve ile mi mu misin musun midir mudur icin bana bize beni anlat anlatir anlatsana anlatin soyle soyler soyleyin goster gosterir gosterin kac tane var yok olan olarak de da ki bu su o en cok daha gibi ya veya yada ama hakkinda bilgi ver verir verin jarvis canta lutfen acikla aciklar aciklayin demek denir denilir kimdir sey seyi seyler hocam peki ise acaba neydi nerede ornek ornekler ornegi ornegin arasindaki farki fark nelerdir bul bulur ac acar acin baslat git'.split(' '));
+const NAV = /\b(ac|acar misin|acin|baslat|baslatir misin|git|gotur|goster)\b/;
+const toks = x => fold(x).split(' ').filter(w => w.length > 1);
+const stem = w => w.length >= 6 ? w.slice(0, w.length - 2) : w.length == 5 ? w.slice(0, 4) : w;
+let KB = null, KBX = null;
+const mk = (kind, t, a, h, i, extra = '') => ({ kind, t, a, h, i: i || h, tt: new Set(toks(t)), bt: [...new Set(toks(`${t} ${a} ${extra}`))] });
+const constLit = (src, name) => {
+  const m = src.match(new RegExp(`(?:const|let|var)\\s+${name}\\s*=\\s*`)); if (!m) return null;
+  let i = m.index + m[0].length, d = 0, q = null; const st = i;
+  for (; i < src.length; i++) {
+    const c = src[i];
+    if (q) { if (c == '\\') i++; else if (c == q) q = null; continue; }
+    if (c == '"' || c == "'" || c == '`') q = c; else if (c == '[' || c == '{') d++; else if (c == ']' || c == '}') { d--; if (!d) break; }
+  }
+  try { return Function('"use strict";return (' + src.slice(st, i + 1) + ')')(); } catch (e) { return null; }
+};
+const loadExtra = async () => {
+  if (KBX) return KBX; const out = [];
+  const get = async p => { try { const r = await fetch(p); return r.ok ? (await r.text()).match(/<script>([\s\S]*?)<\/script>/g)?.join('\n') || '' : ''; } catch (e) { return ''; } };
+  const [t7, a8] = await Promise.all([get('turnuva7/index.html'), get('atolye8/index.html')]);
+  const T7 = 'Turnuva (7. sınıf)', A8 = 'Tasarım Atölyesi (8. sınıf)';
+  (constLit(t7, 'MC') || []).forEach(x => out.push(mk('soru', x[0], `${x[0]} Cevap: ${x[1][0]}. ${x[2] || ''}`, 'turnuva7', 'turnuva7', T7)));
+  (constLit(t7, 'TF') || []).forEach(x => out.push(mk('soru', x[0], `"${x[0]}" ifadesi ${x[1] ? 'doğrudur' : 'yanlıştır'}. ${x[2] || ''}`, 'turnuva7', 'turnuva7', T7)));
+  (constLit(t7, 'CARDS') || []).forEach(x => out.push(mk('tanim', x[0], `${x[0]}: ${x[1]}`, 'turnuva7', 'turnuva7', T7)));
+  (constLit(a8, 'DEV') || []).forEach(d => {
+    out.push(mk('bilgi', `${d.ad} nasıl çalışır?`, `${d.ad} şöyle çalışır: ${(d.a || []).join('. ')}. Parçaları: ${(d.p || []).map(p => p[0]).join(', ')}.`, 'atolye8', 'atolye8', A8));
+    (d.p || []).forEach(p => out.push(mk('tanim', `${d.ad}: ${p[0]}`, `${d.ad} içindeki ${p[0]}: ${p[1]}`, 'atolye8', 'atolye8', A8)));
+  });
+  (constLit(a8, 'MIS') || []).forEach(d => out.push(mk('bilgi', `Akıllı ürün: ${d.ad}`, `${d.ad}: ${d.n} ${d.ac}`, 'atolye8', 'atolye8', A8)));
+  (constLit(a8, 'SETS') || []).forEach(d => out.push(mk('surec', d.ad, `${d.ad} adımları: ${d.a.map((x, i) => `${i + 1}) ${x}`).join(' ')}`, 'atolye8', 'atolye8', A8)));
+  (constLit(a8, 'CS') || []).forEach(d => out.push(mk('tanim', d.ad, `${d.ad}: ${d.ex}`, 'atolye8', 'atolye8', 'sensör ' + A8)));
+  (constLit(a8, 'SQ') || []).forEach(d => out.push(mk('soru', d[1], `${d[1]} Burada ${d[2]} kullanılır. ${d[3]}`, 'atolye8', 'atolye8', 'hangi sensör ' + A8)));
+  (constLit(a8, 'Q') || []).forEach(d => out.push(mk('soru', d[2], `${d[2]} Cevap: ${d[3][0]}. ${d[4] || ''}`, 'atolye8', 'atolye8', A8)));
+  return KBX = out;
+};
+const buildKB = () => {
+  if (KB) return KB; const out = [];
+  T.units.forEach(u => {
+    const h = `unite-${u.s}-${u.n}`, ii = `u${u.s}-${u.n}`, un = `${u.s}. sınıf ${u.n}. ünite`;
+    out.push(mk('unite', `${un}: ${u.ad}`, `${u.s}. sınıf ${u.n}. ünite "${u.ad}", ${u.saat} ders saati. Öğrenme çıktıları: ${u.oc.map(o => o[1]).join('; ')}. İçerik: ${u.ic.join('; ')}. Anahtar kavramlar: ${u.kav.join(', ')}.`, h, ii, `${u.s} sinif ${u.n} unite kazanim ogrenme ciktisi kavram`));
+    u.oc.forEach(o => out.push(mk('kazanim', `${o[0]} öğrenme çıktısı`, `${o[0]}: ${o[1]}. (${un}: ${uname(u)})`, h, ii, `kazanim ${o[1]} ${fold(o[0]).replace(/ /g, '')}`)));
+    u.etk.forEach(e => out.push(mk('etkinlik', `Etkinlik: ${e.ad}`, `${e.ad} etkinliği, ${e.sure}, ${un}. Adımlar: ${e.adim.map((x, i) => `${i + 1}) ${x}`).join(' ')} Ürün: ${e.urun}.`, h, ii, 'etkinlik ders')));
+    u.q.forEach(q => out.push(mk('soru', q[0], `${q[0]} Cevap: ${q[1]}.`, `quiz-${u.s}-${u.n}`, 'quiz', `${un} ${u.ad}`)));
+  });
+  T.sozluk.forEach(([k, d, un]) => { const [s, n] = String(un || '').split('.'); out.push(mk('tanim', k, `${k}: ${d}`, s && n ? `unite-${s}-${n}` : 'eslestir', s && n ? `u${s}-${n}` : 'eslestir', 'kavram tanim')); });
+  Object.entries(T.sirala || {}).forEach(([k, a]) => out.push(mk('surec', k, `${k} adımları: ${a.map((x, i) => `${i + 1}) ${x}`).join(' ')}`, 'sirala', 'sirala', 'adim sira asama')));
+  Object.entries(T.sinif || {}).forEach(([k, v]) => out.push(mk('bilgi', k, `${k}: ${v.gruplar.map((g, gi) => `${g}: ${v.ogeler.filter(o => o[1] == gi).map(o => o[0]).join(', ')}`).join('. ')}.`, 'siniflandir', 'siniflandir', 'cesitleri turleri gruplari')));
+  (T.bio || []).forEach(([p, c]) => out.push(mk('bilgi', `Biyomimikri: ${p}`, `${p}, ${c} örnek alınarak tasarlanmıştır. Buna biyomimikri denir.`, 'hafiza', 'hafiza', `${c} esinlen doga`)));
+  (T.scamper || []).forEach(([l, a, d]) => out.push(mk('tanim', `SCAMPER ${l}: ${a}`, `SCAMPER'da ${l} harfi "${a}" demektir: ${d}`, 'scamper', 'scamper')));
+  if (T.scamper) out.push(mk('tanim', 'SCAMPER', `SCAMPER, ürünü yeniden tasarlamak için yedi soru tekniğidir: ${T.scamper.map(x => `${x[0]}, ${x[1]}`).join('; ')}.`, 'scamper', 'scamper', 'inovasyon'));
+  Object.entries(T.rubrikler || {}).forEach(([k, a]) => out.push(mk('bilgi', `Rubrik: ${k}`, `${k} rubriğinin ölçütleri: ${a.join(', ')}. Düzeyler: ${(T.duzeyler || []).join(', ')}.`, 'rubrik', 'rubrik', 'olcut degerlendirme not')));
+  [...GAMES.map(x => [...x, 'oyun']), ...APPS.map(x => [...x, 'öğrenci uygulaması']), ...TOOLS.map(x => [...x, 'öğretmen aracı']), ...MINE.map(x => [x[0], x[1], x[2], x[3]])].forEach(([h, t, d, w]) => out.push(mk('arac', t, `${t} (${w}): ${d}`, h, h, h)));
+  out.push(mk('bilgi', 'MEB 2026-2027 çalışma takvimi', 'MEB 2026-2027 takvimi: okullar 14 Eylül 2026\'da açılır. Birinci ara tatil 16-20 Kasım, yarıyıl tatili 25 Ocak-5 Şubat, ikinci ara tatil 8-12 Mart. Okullar 25 Haziran 2027\'de kapanır.', 'yillik', 'yillik', 'okul acilis kapanis tatil ara yariyil karne ne zaman tarih takvim'));
+  out.push(mk('bilgi', 'Ders saatleri', 'Teknoloji ve Tasarım dersi 7. ve 8. sınıfta yılda 72 saattir: 70 saat ünitelere, 2 saat okul temelli planlamaya ayrılır. 7. sınıfta 9, 8. sınıfta 8 ünite vardır.', 'uniteler', 'unite', 'kac saat haftalik unite sayisi'));
+  return KB = out;
+};
+const STATS = () => `Çanta'da 17 ünite (7. sınıf 9, 8. sınıf 8), ${T.units.reduce((a, u) => a + u.q.length, 0)} soruluk soru bankası, ${T.sozluk.length} kavram, ${GAMES.length} ders oyunu, ${APPS.length} öğrenci uygulaması ve ${TOOLS.length} öğretmen aracı var.`;
+const jarvis = async q => {
+  const f = fold(q), sn = S.get('sinif', 7);
+  if (!f) return { a: 'Bir soru yaz ya da söyle.', r: [] };
+  if (/^(merhaba|selam|selamlar|gunaydin|iyi (gunler|aksamlar|geceler)|hey|jarvis)$/.test(f)) return { a: greet(), r: [] };
+  if (/(ne yapabilirsin|neler yapabilirsin|yardim|neler sorabilirim|ne sorabilirim|nasil kullan)/.test(f)) return { a: `Çanta'daki her bilgiyi sorabilirsin: kavramların tanımı, ünitelerin öğrenme çıktıları, etkinlikler, soru bankasındaki soruların cevapları, tasarım süreci adımları, akıllı ürünler ve sensörler, takvim ve araçlar. Örnek: "Keşif nedir?", "7. sınıf 3. ünite", "Akıllı saksı nasıl çalışır?", "Eskiz tahtasını aç". ${STATS()}`, r: [] };
+  if (/saat kac/.test(f)) return { a: `Saat ${new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}.`, r: [] };
+  if (/(bugun (gunlerden|ayin|tarih)|bugunun tarihi|tarih ne)/.test(f)) return { a: `Bugün ${new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}.`, r: [] };
+  if (/(bu hafta|bu haftanin|haftanin dersi|hangi unitedeyiz|ne isliyoruz|hangi unite islen)/.test(f)) {
+    const one = s => { const r = weekUnit(s); return r.u ? [`${s}. sınıfta ${r.u.n}. ünite "${uname(r.u)}" işleniyor, ünitenin ${r.wk}. haftası (${r.of} haftalık).`, { t: `${s}. sınıf ${r.u.n}. ünite: ${uname(r.u)}`, h: `unite-${s}-${r.u.n}`, i: `u${s}-${r.u.n}` }] : [`${s}. sınıf: ${r.hol ? 'bu hafta tatil' : r.pre ? 'ders yılı henüz başlamadı' : 'tekrar, proje ve sergi haftası'}.`, null]; };
+    const a7 = one(7), a8 = one(8); return { a: `Bu hafta ${a7[0]} ${a8[0]}`, r: [a7[1], a8[1]].filter(Boolean) };
+  }
+  if (/kac (soru|unite|oyun|arac|kavram|uygulama)/.test(f)) return { a: STATS(), r: [] };
+  const um = f.match(/\b([1-9]) ?(?:inci|nci|uncu|ncu)? ?unite/);
+  if (um) {
+    const u = unit(+((f.match(/\b(7|8) ?sinif/) || [])[1] || sn), +um[1]);
+    if (u) {
+      const d = buildKB().find(x => x.kind == 'unite' && x.h == `unite-${u.s}-${u.n}`), qz = { t: `${uname(u)} testi`, h: `quiz-${u.s}-${u.n}`, i: 'quiz' };
+      if (/etkinlik/.test(f)) return { a: `${u.s}. sınıf ${u.n}. ünitede ${u.etk.length} etkinlik var: ${u.etk.map(e => `${e.ad} (${e.sure})`).join('; ')}.`, r: [d] };
+      if (/(soru|test|quiz|sinav)/.test(f)) { if (NAV.test(f)) setTimeout(() => location.hash = qz.h, 2500); return { a: `${uname(u)} ünitesinin testinde ${u.q.length} soru var. Testi açmak için aşağıdaki bağlantıya dokun.`, r: [qz, d] }; }
+      if (/kavram/.test(f)) return { a: `${uname(u)} ünitesinin anahtar kavramları: ${u.kav.join(', ')}.`, r: [d] };
+      if (NAV.test(f)) setTimeout(() => location.hash = d.h, 2500);
+      return { a: d.a, r: [d, qz] };
+    }
+  }
+  const tm = f.match(/\btt ?([78]) ?([1-9]) ?([1-9])\b/);
+  if (tm) { const d = buildKB().find(x => x.kind == 'kazanim' && fold(x.t).startsWith(`tt ${tm[1]} ${tm[2]} ${tm[3]} `)); if (d) return { a: d.a, r: [d] }; }
+  const all = [...buildKB(), ...(await loadExtra())];
+  const qt = [...new Set(toks(q).filter(w => !STOP.has(w)))];
+  if (!qt.length) return { a: 'Sorunu biraz daha açık yazar mısın? Örneğin "Endüstri 4.0 nedir?"', r: [] };
+  const hit = (w, list) => { if (list.has ? list.has(w) : list.includes(w)) return 1; if (w.length < 4) return 0; const s = stem(w); for (const b of list) if (b.length >= 4 && (b.startsWith(s) || w.startsWith(stem(b)))) return .8; return 0; };
+  const N = all.length, df = qt.map(w => all.reduce((a, d) => a + (hit(w, d.bt) ? 1 : 0), 0)), idf = df.map(n => Math.log(1 + N / (1 + n)));
+  const defQ = /(nedir|ne demek|denir|tanim|kimdir|anlami)/.test(f), howQ = /(nasil|adim|asama|surec)/.test(f), isNav = NAV.test(f);
+  const ph = qt.join(' ');
+  const scored = all.map(d => {
+    let s = 0, m = 0;
+    qt.forEach((w, k) => { const b = hit(w, d.bt); if (b) { m++; s += idf[k] * b * (1 + 1.5 * hit(w, d.tt)); } });
+    if (!m || m / qt.length < (qt.length <= 2 ? 1 : 0.6)) return null;
+    s *= Math.pow(m / qt.length, 1.5);
+    if (toks(d.t).filter(w => !STOP.has(w)).join(' ') == ph) s += 6;
+    if (fold(d.t).includes(ph)) s += 4;
+    if (fold(d.t) == ph) s += 4;
+    if (defQ && d.kind == 'tanim') s *= 1.4;
+    if (howQ && (d.kind == 'surec' || d.kind == 'etkinlik')) s *= 1.2;
+    if (isNav && (d.kind == 'arac' || d.kind == 'unite')) s *= 1.8;
+    if (d.kind == 'arac' && !isNav) s *= 0.9;
+    s /= 1 + d.bt.length / 400;
+    return { d, s };
+  }).filter(Boolean).sort((a, b) => b.s - a.s);
+  if (!scored.length || scored[0].s < 1) return { a: 'Bunu Çanta\'da bulamadım. Bir kavram, ünite, etkinlik ya da araç adıyla sormayı dene; örneğin "biyomimikri nedir" veya "yıllık plan".', r: [] };
+  const top = scored[0].d, seen = new Set([fold(top.t)]), rel = [];
+  for (const x of scored.slice(1)) { if (rel.length >= 4) break; const key = fold(x.d.t); if (seen.has(key) || x.s < scored[0].s * 0.35) continue; seen.add(key); rel.push(x.d); }
+  if (isNav && top.kind == 'arac' || isNav && top.kind == 'unite') { setTimeout(() => location.hash = top.h, 2500); return { a: `${top.t} açılıyor. ${top.a}`, r: [top, ...rel] }; }
+  return { a: top.a, r: [top, ...rel] };
+};
+const vTR = () => { try { const vs = speechSynthesis.getVoices(); return vs.find(v => /tr/i.test(v.lang) && /google/i.test(v.name)) || vs.find(v => /^tr/i.test(v.lang)); } catch (e) { return null; } };
+const speak = (t, cb) => {
+  if (!voice || !window.speechSynthesis) return cb && cb();
+  try {
+    speechSynthesis.cancel();
+    const parts = String(t).replace(/\s+/g, ' ').match(/[^.!?]+[.!?]*/g)?.map(x => x.trim()).filter(Boolean).slice(0, 12) || [t];
+    const v = vTR();
+    parts.forEach((p, i) => { const u = new SpeechSynthesisUtterance(p); u.lang = 'tr-TR'; if (v) u.voice = v; if (i == parts.length - 1) { u.onend = cb; u.onerror = cb; } speechSynthesis.speak(u); });
+  } catch (e) { cb && cb(); }
+};
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const listen = (onText, onState) => {
+  if (!SR) { onState && onState('yok'); return; }
+  try {
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    const r = new SR(); r.lang = 'tr-TR'; r.interimResults = false; r.maxAlternatives = 1;
+    let got = false;
+    r.onresult = e => { got = true; onText(e.results[0][0].transcript); };
+    r.onerror = e => onState && onState(e.error == 'not-allowed' || e.error == 'service-not-allowed' ? 'izin' : 'hata');
+    r.onend = () => { if (!got) onState && onState('bitti'); };
+    r.start(); onState && onState('dinliyor');
+  } catch (e) { onState && onState('hata'); }
+};
 R.ana = () => {
   const w = T.sozluk[Math.floor(Math.random() * T.sozluk.length)];
   const nq = T.units.reduce((a, u) => a + u.q.length, 0);
@@ -169,15 +298,15 @@ R.ana = () => {
    <img class="lg" src="logo.webp" alt="LEVENT ŞANLI T.T ÇANTAM" width="600" height="577" style="max-width:260px;margin:-10px auto 0">
    ${A.user ? `<div class="pill">Giriş: ${esc(A.admin ? 'Yönetici' : (A.prof?.ad || A.user.email))}</div><div class="row">${A.admin ? '<a class="btn sm" href="#yonetim">Yönetim paneli</a>' : ''}<a class="btn sm alt" href="#cikis">Çıkış</a></div>` : `<div class="row" style="margin-bottom:6px"><a class="btn sm" href="#giris-yonetici">Yönetici Girişi</a><a class="btn sm alt" href="#giris-ogretmen">Öğretmen Girişi</a></div>`}
    <div class="pill">Müfredat: TYMM 2026-2027 · HAZIR</div><div class="pill">17 ünite · ${nq} soru · ${GAMES.length + APPS.length + TOOLS.length} araç</div>
-   <button class="orb2" id="orb" aria-label="Küreye dokun, sesli selamlama"><span class="r1"></span><span class="r2"></span><span class="ball"><span class="wave">${[...Array(15)].map((_, i) => `<i style="animation-delay:${(i % 5) * .12}s;height:${8 + ((i * 7) % 18)}px"></i>`).join('')}</span><b id="ost">Hazır</b></span></button>
-   <p class="note" style="text-align:center">Küreye dokun: Çanta seni sesli selamlar.</p>
+   <button class="orb2" id="orb" aria-label="Küreye dokun ve Jarvis'e sesli soru sor"><span class="r1"></span><span class="r2"></span><span class="ball"><span class="wave">${[...Array(15)].map((_, i) => `<i style="animation-delay:${(i % 5) * .12}s;height:${8 + ((i * 7) % 18)}px"></i>`).join('')}</span><b id="ost">Hazır</b></span></button>
+   <p class="note" style="text-align:center">Küreye dokun ve sorunu söyle: Jarvis Çanta'daki bilgilerden sesli cevap verir.</p>
    <button class="btn alt" id="vt" style="width:100%">${voice ? 'Sesli yanıt: AÇIK' : 'Sesli yanıt: KAPALI'}</button>
    <label for="msel" style="margin-top:10px">Modül</label><select id="msel"><option value="7" ${sn == 7 ? 'selected' : ''}>7. sınıf kontrol merkezi</option><option value="8" ${sn == 8 ? 'selected' : ''}>8. sınıf kontrol merkezi</option></select>
   </div>
   <div class="dc"><div class="tabs" role="tablist">${[['sohbet', 'Sohbet'], ['uniteler', 'Üniteler'], ['araclar', 'Araçlar']].map(t => `<button role="tab" data-tab="${t[0]}" class="${t[0] == tab ? 'on' : ''}">${t[1]}</button>`).join('')}</div>
    <div class="panel" id="pnl"></div>
    <div class="row" style="margin-top:10px">${[['Bu haftanın dersi', 'hafta'], ['Quiz başlat', 'quiz'], ['Öğrenci seç', 'secici'], ['Sayaç 5 dk', 'sayac']].map(b => `<button class="btn sm alt qa" data-q="${b[1]}">${b[0]}</button>`).join('')}</div>
-   <form class="cmd" id="cmd"><input id="aq" placeholder="Komutunu yaz… örn. enerji testi, 8. sınıf 4. ünite, yıllık plan" aria-label="Komut" autocomplete="off"><button class="btn" aria-label="Gönder">→</button></form>
+   <form class="cmd" id="cmd"><input id="aq" placeholder="Jarvis'e sor… örn. keşif nedir, 8. sınıf 4. ünite, akıllı saksı nasıl çalışır" aria-label="Jarvis'e soru" autocomplete="off"><button type="button" class="btn alt" id="mic" aria-label="Sesli soru sor" title="Sesli soru sor">🎤</button><button class="btn" aria-label="Gönder">→</button></form>
   </div>
   <div class="dr"><h2 class="gold">Benim Uygulamalarım</h2>
    ${MINE.map(k => `<a class="day" href="#${k[0]}"><span class="dot"></span><span><b>${esc(k[1])}</b><br><span class="small">${esc(k[3])}</span></span></a>`).join('')}
@@ -185,8 +314,10 @@ R.ana = () => {
    ${DAY.map((d, i) => `<a class="day ${i == 1 + (sn == 8) ? 'on' : ''}" href="${d[2]}"><span class="dot"></span><span><b>${esc(d[0])}</b><br><span class="small">${esc(d[1])}</span></span></a>`).join('')}
    <h2 class="gold" style="margin-top:18px">Hızlı araçlar</h2>${SKILLS.map(k => `<a class="skill" href="#${k[0]}">▶ ${k[1]}</a>`).join('')}
   </div></section>`;
-  const log = [['c', greet()], ['c', `Ünite modülü hazır: 7. sınıf 9, 8. sınıf 8 ünite yüklendi.\nSoru bankası aktif: ${nq} soru.\nOyun modülü hazır: ${GAMES.length} ders oyunu.\nÖğrenci uygulamaları hazır: ${APPS.length} araç.\nÖğretmen araçları hazır: ${TOOLS.length} araç.\n\nBu hafta ${sn}. sınıfta: ${(sn == 7 ? w7 : w8).d}.\nBugün hangi ders üzerinde çalışıyoruz?`]];
-  const reply = q => { const r = ask(q); log.push(['u', q]); log.push(['c', r.length ? 'Şunları buldum:' : 'Bunu bulamadım. “quiz”, “eskiz”, “yıllık plan” ya da bir ünite adı yazmayı dene.', r]); if (r.length) speak(`${r.length} sonuç buldum. İlki: ${r[0].t}`); draw(); };
+  const log = [['c', greet()], ['c', `Ünite modülü hazır: 7. sınıf 9, 8. sınıf 8 ünite yüklendi.\nSoru bankası aktif: ${nq} soru.\nOyun modülü hazır: ${GAMES.length} ders oyunu.\nÖğrenci uygulamaları hazır: ${APPS.length} araç.\nÖğretmen araçları hazır: ${TOOLS.length} araç.\n\nBu hafta ${sn}. sınıfta: ${(sn == 7 ? w7 : w8).d}.\nBana Çanta'daki her şeyi sorabilirsin: kavramlar, üniteler, öğrenme çıktıları, etkinlikler, soruların cevapları, akıllı ürünler, takvim ve araçlar. Yaz ya da 🎤 düğmesine veya küreye dokunup söyle.`]];
+  const orbSt = (t, talk) => { if (!$('#orb')) return; $('#orb').classList.toggle('talk', !!talk); $('#ost').textContent = t; };
+  const reply = async q => { log.push(['u', q]); log.push(['c', 'Düşünüyorum…']); tab = 'sohbet'; draw(); orbSt('Düşünüyor', 1); let r; try { r = await jarvis(q); } catch (e) { r = { a: 'Bir hata oldu, tekrar dener misin?', r: [] }; } log[log.length - 1] = ['c', r.a, r.r.length ? r.r : null]; if ($('#pnl')) draw(); if (voice) { orbSt('Konuşuyor', 1); speak(r.a, () => orbSt('Hazır')); } else orbSt('Hazır'); };
+  const ear = () => listen(t => { $('#aq').value = ''; reply(t); }, st => { if (st == 'dinliyor') { orbSt('Dinliyorum…', 1); $('#mic').classList.add('on'); } else { $('#mic').classList.remove('on'); if (st == 'yok') { orbSt('Hazır'); toast('Bu tarayıcı sesli soruyu desteklemiyor; sorunu yazabilirsin.'); $('#aq').focus(); } else if (st == 'izin') { orbSt('Hazır'); toast('Mikrofon izni gerekli.'); } else if (st != 'dinliyor' && $('#ost')?.textContent == 'Dinliyorum…') orbSt('Hazır'); } });
   const draw = () => {
     $$('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab == tab));
     if (tab == 'sohbet') { $('#pnl').innerHTML = log.map(m => `<div class="msg ${m[0]}">${esc(m[1])}${m[2] ? `<div class="sug">${m[2].map(x => `<a href="#${x.h}">${ic(x.i)}<span>${esc(x.t)}</span></a>`).join('')}</div>` : ''}</div>`).join(''); $('#pnl').scrollTop = 1e6; }
@@ -194,11 +325,12 @@ R.ana = () => {
     else $('#pnl').innerHTML = [['Ders oyunları', GAMES], ['Öğrenci uygulamaları', APPS], ['Öğretmen araçları', TOOLS]].map(([t, l]) => `<h3 class="gold">${t}</h3><div class="sug">${l.map(([h, n]) => `<a href="#${h}">${ic(h)}<span>${n}</span></a>`).join('')}</div>`).join('');
   };
   $$('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.tab; draw(); });
-  $('#cmd').onsubmit = e => { e.preventDefault(); const q = $('#aq').value.trim(); if (!q) return; $('#aq').value = ''; tab = 'sohbet'; reply(q); };
+  $('#cmd').onsubmit = e => { e.preventDefault(); const q = $('#aq').value.trim(); if (!q) return; $('#aq').value = ''; reply(q); };
+  $('#mic').onclick = ear;
   $$('.qa').forEach(b => b.onclick = () => { const q = b.dataset.q; if (q == 'hafta') location.hash = (sn == 7 ? w7 : w8).h; else if (q == 'quiz') location.hash = `quiz`; else location.hash = q; });
   $('#msel').onchange = () => { sn = +$('#msel').value; S.set('sinif', sn); R.ana(); };
-  $('#vt').onclick = () => { voice = !voice; S.set('ses', voice); $('#vt').textContent = voice ? 'Sesli yanıt: AÇIK' : 'Sesli yanıt: KAPALI'; };
-  $('#orb').onclick = () => { $('#orb').classList.add('talk'); $('#ost').textContent = voice ? 'Konuşuyor' : 'Ses kapalı'; speak(greet(), () => { if ($('#orb')) { $('#orb').classList.remove('talk'); $('#ost').textContent = 'Hazır'; } }); if (!voice) setTimeout(() => { if ($('#ost')) $('#ost').textContent = 'Hazır'; }, 1200); };
+  $('#vt').onclick = () => { voice = !voice; if (!voice && window.speechSynthesis) speechSynthesis.cancel(); S.set('ses', voice); $('#vt').textContent = voice ? 'Sesli yanıt: AÇIK' : 'Sesli yanıt: KAPALI'; };
+  $('#orb').onclick = () => { if (window.speechSynthesis && speechSynthesis.speaking) { speechSynthesis.cancel(); orbSt('Hazır'); return; } ear(); };
   draw();
 };
 const unitRows = s => T.units.filter(u => u.s == s).map(u => `<a class="urow" href="#unite-${u.s}-${u.n}"><div class="unum" title="${u.n}. ünite">${ic(`u${u.s}-${u.n}`)}</div><div><b>${u.n}. ${esc(uname(u))}</b><div class="mute small">${u.oc.length} öğrenme çıktısı · ${u.etk.length} etkinlik · ${u.q.length} soru</div></div><div class="hb"><div class="small mute">${u.saat} ders saati</div><div class="hbar"><i style="width:${u.saat * 10}%"></i></div></div></a>`).join('');
