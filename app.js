@@ -153,9 +153,12 @@ const SKILLS = [['eokul', 'E-Okul veri aktarma'], ['dersplani', 'Ders planı haz
 /* ---------- JARVIS: Çanta'daki tüm bilgilerden soru-cevap (çevrimdışı, yapay zekâ servisi yok) ---------- */
 let voice = S.get('ses', true);
 const fold = x => String(x ?? '').toLocaleLowerCase('tr-TR').replace(/[çğıöşüâîû]/g, c => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' }[c])).replace(/[^a-z0-9]+/g, ' ').trim();
-const STOP = new Set('ne nedir nelerdir neler nedr nasil nasildir hangi hangisi hangileri hangisidir bir ve ile mi mu misin musun midir mudur icin bana bize beni anlat anlatir anlatsana anlatin soyle soyler soyleyin goster gosterir gosterin kac tane var yok olan olarak de da ki bu su o en cok daha gibi ya veya yada ama hakkinda bilgi ver verir verin jarvis canta lutfen acikla aciklar aciklayin demek denir denilir kimdir sey seyi seyler hocam peki ise acaba neydi nerede ornek ornekler ornegi ornegin arasindaki farki fark nelerdir bul bulur ac acar acin baslat git'.split(' '));
-const NAV = /\b(ac|acar misin|acin|baslat|baslatir misin|git|gotur|goster)\b/;
-const toks = x => fold(x).split(' ').filter(w => w.length > 1);
+const STOP = new Set('ne nedir nelerdir neler nedr nasil nasildir hangi hangisi hangileri hangisidir bir ve ile mi mu misin musun midir mudur icin bana bize beni anlat anlatir anlatsana anlatin soyle soyler soyleyin goster gosterir gosterin kac tane var yok olan olarak de da ki bu su o en cok daha gibi ya veya yada ama hakkinda bilgi ver verir verin jarvis canta lutfen acikla aciklar aciklayin demek denir denilir kimdir sey seyi seyler hocam peki ise acaba neydi nerede ornek ornekler ornegi ornegin arasindaki farki fark nelerdir bul bulur ac acar acin baslat git nerde neresi nereden nereye nerdeydi sayfa sayfasi sayfasini bolum bolumu bolumde'.split(' '));
+const NAV = /\b(ac|acar|acar misin|acin|acsana|aciver|baslat|baslatir misin|git|gotur|goster)\b/;
+/* "E-okul nerede?" gibi yer soruları: sayfayı bulur, nerede olduğunu söyler ve açar */
+const WHERE = /\b(nerede|nerde|neresi|nereden|nereye)\b|hangi (sayfa|bolum)/;
+const yerOf = d => { if (d.kind == 'unite') return 'Üniteler'; const y = []; [[GAMES, 'Ders oyunları'], [APPS, 'Öğrenci uygulamaları'], [TOOLS, 'Öğretmen araçları'], [MINE, 'Benim Uygulamalarım']].forEach(([l, n]) => { if (l.some(x => x[0] == d.h)) y.push(n); }); return y.join(' ve '); };
+const toks = x => fold(x).replace(/\be okul/g, 'eokul').split(' ').filter(w => w.length > 1);
 const stem = w => w.length >= 6 ? w.slice(0, w.length - 2) : w.length == 5 ? w.slice(0, 4) : w;
 let KB = null, KBX = null;
 const mk = (kind, t, a, h, i, extra = '') => ({ kind, t, a, h, i: i || h, tt: new Set(toks(t)), bt: [...new Set(toks(`${t} ${a} ${extra}`))] });
@@ -230,7 +233,7 @@ const jarvis = async q => {
       if (/etkinlik/.test(f)) return { a: `${u.s}. sınıf ${u.n}. ünitede ${u.etk.length} etkinlik var: ${u.etk.map(e => `${e.ad} (${e.sure})`).join('; ')}.`, r: [d] };
       if (/(soru|test|quiz|sinav)/.test(f)) { if (NAV.test(f)) setTimeout(() => location.hash = qz.h, 2500); return { a: `${uname(u)} ünitesinin testinde ${u.q.length} soru var. Testi açmak için aşağıdaki bağlantıya dokun.`, r: [qz, d] }; }
       if (/kavram/.test(f)) return { a: `${uname(u)} ünitesinin anahtar kavramları: ${u.kav.join(', ')}.`, r: [d] };
-      if (NAV.test(f)) setTimeout(() => location.hash = d.h, 2500);
+      if (NAV.test(f) || WHERE.test(f)) { setTimeout(() => location.hash = d.h, 2500); return { a: `${u.s}. sınıf ${u.n}. ünite "${uname(u)}", Üniteler bölümünde. Açıyorum.`, r: [d, qz] }; }
       return { a: d.a, r: [d, qz] };
     }
   }
@@ -241,7 +244,7 @@ const jarvis = async q => {
   if (!qt.length) return { a: 'Sorunu biraz daha açık yazar mısın? Örneğin "Endüstri 4.0 nedir?"', r: [] };
   const hit = (w, list) => { if (list.has ? list.has(w) : list.includes(w)) return 1; if (w.length < 4) return 0; const s = stem(w); for (const b of list) if (b.length >= 4 && (b.startsWith(s) || w.startsWith(stem(b)))) return .8; return 0; };
   const N = all.length, df = qt.map(w => all.reduce((a, d) => a + (hit(w, d.bt) ? 1 : 0), 0)), idf = df.map(n => Math.log(1 + N / (1 + n)));
-  const defQ = /(nedir|ne demek|denir|tanim|kimdir|anlami)/.test(f), howQ = /(nasil|adim|asama|surec)/.test(f), isNav = NAV.test(f);
+  const defQ = /(nedir|ne demek|denir|tanim|kimdir|anlami)/.test(f), howQ = /(nasil|adim|asama|surec)/.test(f), isWhere = WHERE.test(f), isNav = NAV.test(f) || isWhere;
   const ph = qt.join(' ');
   const scored = all.map(d => {
     let s = 0, m = 0;
@@ -261,7 +264,12 @@ const jarvis = async q => {
   if (!scored.length || scored[0].s < 1) return { a: 'Bunu Çanta\'da bulamadım. Bir kavram, ünite, etkinlik ya da araç adıyla sormayı dene; örneğin "biyomimikri nedir" veya "yıllık plan".', r: [] };
   const top = scored[0].d, seen = new Set([fold(top.t)]), rel = [];
   for (const x of scored.slice(1)) { if (rel.length >= 4) break; const key = fold(x.d.t); if (seen.has(key) || x.s < scored[0].s * 0.35) continue; seen.add(key); rel.push(x.d); }
-  if (isNav && top.kind == 'arac' || isNav && top.kind == 'unite') { setTimeout(() => location.hash = top.h, 2500); return { a: `${top.t} açılıyor. ${top.a}`, r: [top, ...rel] }; }
+  if (isNav && (top.kind == 'arac' || top.kind == 'unite')) {
+    setTimeout(() => location.hash = top.h, 2500);
+    const yer = yerOf(top);
+    if (isWhere) return { a: `${top.t}${yer ? `, ${yer} bölümünde` : ''}. Açıyorum.`, r: [top, ...rel] };
+    return { a: `${top.t} açılıyor. ${top.a}`, r: [top, ...rel] };
+  }
   return { a: top.a, r: [top, ...rel] };
 };
 const vTR = () => { try { const vs = speechSynthesis.getVoices(); return vs.find(v => /tr/i.test(v.lang) && /google/i.test(v.name)) || vs.find(v => /^tr/i.test(v.lang)); } catch (e) { return null; } };
