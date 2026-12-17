@@ -295,7 +295,7 @@ const listen = (onText, onState) => {
     r.start(); onState && onState('dinliyor');
   } catch (e) { onState && onState('hata'); }
 };
-let selamBekle = false;
+let selamBekle = false, selamOk = false, selamKapat = () => {};
 R.ana = () => {
   const w = T.sozluk[Math.floor(Math.random() * T.sozluk.length)];
   const nq = T.units.reduce((a, u) => a + u.q.length, 0);
@@ -308,7 +308,7 @@ R.ana = () => {
    ${A.user ? `<div class="pill">Giriş: ${esc(A.admin ? 'Yönetici' : (A.prof?.ad || A.user.email))}</div><div class="row">${A.admin ? '<a class="btn sm" href="#yonetim">Yönetim paneli</a>' : ''}<a class="btn sm alt" href="#cikis">Çıkış</a></div>` : `<div class="row" style="margin-bottom:6px"><a class="btn sm" href="#giris-yonetici">Yönetici Girişi</a><a class="btn sm alt" href="#giris-ogretmen">Öğretmen Girişi</a></div>`}
    <div class="pill">Müfredat: TYMM 2026-2027 · HAZIR</div><div class="pill">17 ünite · ${nq} soru · ${GAMES.length + APPS.length + TOOLS.length} araç</div>
    <button class="orb2" id="orb" aria-label="Küreye dokun ve Jarvis'e sesli soru sor"><span class="r1"></span><span class="r2"></span><span class="ball"><span class="wave">${[...Array(15)].map((_, i) => `<i style="animation-delay:${(i % 5) * .12}s;height:${8 + ((i * 7) % 18)}px"></i>`).join('')}</span><b id="ost">Hazır</b></span></button>
-   <p class="note" style="text-align:center">Küreye dokun ve sorunu söyle: Jarvis Çanta'daki bilgilerden sesli cevap verir.</p>
+   <p class="note" style="text-align:center">Küreye dokun: Jarvis seni selamlar. Sonra küreye ya da 🎤'ye dokunup sorunu söyle, Çanta'daki bilgilerden sesli cevap verir.</p>
    <button class="btn alt" id="vt" style="width:100%">${voice ? 'Sesli yanıt: AÇIK' : 'Sesli yanıt: KAPALI'}</button>
    <label for="msel" style="margin-top:10px">Modül</label><select id="msel"><option value="7" ${sn == 7 ? 'selected' : ''}>7. sınıf kontrol merkezi</option><option value="8" ${sn == 8 ? 'selected' : ''}>8. sınıf kontrol merkezi</option></select>
   </div>
@@ -335,26 +335,39 @@ R.ana = () => {
   };
   $$('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.tab; draw(); });
   $('#cmd').onsubmit = e => { e.preventDefault(); const q = $('#aq').value.trim(); if (!q) return; $('#aq').value = ''; reply(q); };
-  $('#mic').onclick = ear;
   $$('.qa').forEach(b => b.onclick = () => { const q = b.dataset.q; if (q == 'hafta') location.hash = (sn == 7 ? w7 : w8).h; else if (q == 'quiz') location.hash = `quiz`; else location.hash = q; });
   $('#msel').onchange = () => { sn = +$('#msel').value; S.set('sinif', sn); R.ana(); };
   $('#vt').onclick = () => { voice = !voice; if (!voice && window.speechSynthesis) speechSynthesis.cancel(); S.set('ses', voice); $('#vt').textContent = voice ? 'Sesli yanıt: AÇIK' : 'Sesli yanıt: KAPALI'; };
-  $('#orb').onclick = () => { if (window.speechSynthesis && speechSynthesis.speaking) { speechSynthesis.cancel(); orbSt('Hazır'); return; } ear(); };
   draw();
-  /* Açılış selamı: uygulama her açıldığında bir kez "… Levent Hocam" diye sesli selamlar.
-     Tarayıcılar dokunmadan ses çalmaya izin vermediği için selam ilk dokunuşta söylenir;
-     ilk dokunuş küre, 🎤 ya da soru kutusuysa selam atlanır ve soru dinlenir. */
-  (() => {
-    let done = false; try { done = !!sessionStorage.getItem('ttc-selam'); } catch (e) {}
-    if (done || selamBekle || !voice || !window.speechSynthesis) return;
-    const ev = ['pointerdown', 'keydown'];
-    const mark = () => { try { sessionStorage.setItem('ttc-selam', '1'); } catch (e) {} off(); };
-    const say = () => { mark(); orbSt('Konuşuyor', 1); speak(greet(), () => orbSt('Hazır')); };
-    const onG = e => { if (location.hash && !/^#(ana)?$/.test(location.hash)) return off(); if (e.target?.closest?.('#orb,#mic,#aq,#cmd')) return mark(); say(); };
-    const off = () => { selamBekle = false; ev.forEach(t => document.removeEventListener(t, onG, true)); window.removeEventListener('hashchange', off); };
-    if (navigator.userActivation?.hasBeenActive) return say();
-    selamBekle = true; ev.forEach(t => document.addEventListener(t, onG, true)); window.addEventListener('hashchange', off);
-  })();
+  /* Açılış selamı: Çanta her açıldığında bir kez "… Levent Hocam" diye sesli selamlar.
+     Önce açılışta denenir; tarayıcı dokunmadan sese izin vermezse küre "Dokun" der ve
+     ilk dokunuşta (küre, 🎤 ya da sayfanın herhangi bir yeri) selam söylenir. 🎤 ile
+     başlanırsa selamdan sonra soru dinlenir. */
+  const selamVar = () => { if (selamOk) return true; try { return !!sessionStorage.getItem('ttc-selam'); } catch (e) { return false; } };
+  const selamTamam = () => { selamOk = true; try { sessionStorage.setItem('ttc-selam', '1'); } catch (e) {} selamKapat(); };
+  const selamla = then => {
+    selamTamam();
+    if (!voice || !window.speechSynthesis) { orbSt('Hazır'); return then && then(); }
+    orbSt('Konuşuyor', 1); speak(greet(), () => { orbSt('Hazır'); then && then(); });
+  };
+  $('#orb').onclick = () => { if (!selamVar()) return selamla(); if (window.speechSynthesis && speechSynthesis.speaking) { speechSynthesis.cancel(); orbSt('Hazır'); return; } ear(); };
+  $('#mic').onclick = () => { if (!selamVar()) return selamla(ear); ear(); };
+  if (!selamVar() && voice && window.speechSynthesis) {
+    orbSt('Dokun');
+    if (!selamBekle) {
+      const onG = e => { if (location.hash && !/^#(ana)?$/.test(location.hash)) return selamKapat(); const t = e.target; if (t?.closest?.('#orb,#mic')) return; if (t?.closest?.('#aq,#cmd,#vt,#msel')) return selamTamam(); if (!selamVar()) selamla(); };
+      selamKapat = () => { selamBekle = false; ['pointerdown', 'keydown'].forEach(x => document.removeEventListener(x, onG, true)); window.removeEventListener('hashchange', selamKapat); if ($('#ost') && $('#ost').textContent == 'Dokun') orbSt('Hazır'); };
+      selamBekle = true; ['pointerdown', 'keydown'].forEach(x => document.addEventListener(x, onG, true)); window.addEventListener('hashchange', selamKapat);
+    }
+    /* Açılışta dene: tarayıcı izin verirse selam hemen başlar */
+    try {
+      const u = new SpeechSynthesisUtterance(greet()); u.lang = 'tr-TR'; const v = vTR(); if (v) u.voice = v;
+      u.onstart = () => { selamTamam(); orbSt('Konuşuyor', 1); };
+      u.onend = () => orbSt('Hazır');
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+      setTimeout(() => { if (!selamOk && !speechSynthesis.speaking) { speechSynthesis.cancel(); if ($('#ost') && !selamVar()) orbSt('Dokun'); } }, 1500);
+    } catch (e) {}
+  }
 };
 const unitRows = s => T.units.filter(u => u.s == s).map(u => `<a class="urow" href="#unite-${u.s}-${u.n}"><div class="unum" title="${u.n}. ünite">${ic(`u${u.s}-${u.n}`)}</div><div><b>${u.n}. ${esc(uname(u))}</b><div class="mute small">${u.oc.length} öğrenme çıktısı · ${u.etk.length} etkinlik · ${u.q.length} soru</div></div><div class="hb"><div class="small mute">${u.saat} ders saati</div><div class="hbar"><i style="width:${u.saat * 10}%"></i></div></div></a>`).join('');
 

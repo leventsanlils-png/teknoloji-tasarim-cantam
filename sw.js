@@ -1,6 +1,6 @@
 /* T.T ÇANTAM çevrimdışı önbelleği: önce ağ, ağ yoksa önbellek */
-const CACHE = 'ttc-202612171630';
-const CORE = ['./', './index.html', './app.js?v=202612171630', './data.js?v=202612171630', './firebase-config.js?v=202612171630', './logo.webp', './favicon.png', './manifest.webmanifest', './icons/icon-192.png'];
+const CACHE = 'ttc-202612171645';
+const CORE = ['./', './index.html', './app.js?v=202612171645', './data.js?v=202612171645', './firebase-config.js?v=202612171645', './logo.webp', './favicon.png', './manifest.webmanifest', './icons/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('ttc-') && k != CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
