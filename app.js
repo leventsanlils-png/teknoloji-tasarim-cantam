@@ -295,6 +295,7 @@ const listen = (onText, onState) => {
     r.start(); onState && onState('dinliyor');
   } catch (e) { onState && onState('hata'); }
 };
+let selamBekle = false;
 R.ana = () => {
   const w = T.sozluk[Math.floor(Math.random() * T.sozluk.length)];
   const nq = T.units.reduce((a, u) => a + u.q.length, 0);
@@ -340,6 +341,20 @@ R.ana = () => {
   $('#vt').onclick = () => { voice = !voice; if (!voice && window.speechSynthesis) speechSynthesis.cancel(); S.set('ses', voice); $('#vt').textContent = voice ? 'Sesli yanıt: AÇIK' : 'Sesli yanıt: KAPALI'; };
   $('#orb').onclick = () => { if (window.speechSynthesis && speechSynthesis.speaking) { speechSynthesis.cancel(); orbSt('Hazır'); return; } ear(); };
   draw();
+  /* Açılış selamı: uygulama her açıldığında bir kez "… Levent Hocam" diye sesli selamlar.
+     Tarayıcılar dokunmadan ses çalmaya izin vermediği için selam ilk dokunuşta söylenir;
+     ilk dokunuş küre, 🎤 ya da soru kutusuysa selam atlanır ve soru dinlenir. */
+  (() => {
+    let done = false; try { done = !!sessionStorage.getItem('ttc-selam'); } catch (e) {}
+    if (done || selamBekle || !voice || !window.speechSynthesis) return;
+    const ev = ['pointerdown', 'keydown'];
+    const mark = () => { try { sessionStorage.setItem('ttc-selam', '1'); } catch (e) {} off(); };
+    const say = () => { mark(); orbSt('Konuşuyor', 1); speak(greet(), () => orbSt('Hazır')); };
+    const onG = e => { if (location.hash && !/^#(ana)?$/.test(location.hash)) return off(); if (e.target?.closest?.('#orb,#mic,#aq,#cmd')) return mark(); say(); };
+    const off = () => { selamBekle = false; ev.forEach(t => document.removeEventListener(t, onG, true)); window.removeEventListener('hashchange', off); };
+    if (navigator.userActivation?.hasBeenActive) return say();
+    selamBekle = true; ev.forEach(t => document.addEventListener(t, onG, true)); window.addEventListener('hashchange', off);
+  })();
 };
 const unitRows = s => T.units.filter(u => u.s == s).map(u => `<a class="urow" href="#unite-${u.s}-${u.n}"><div class="unum" title="${u.n}. ünite">${ic(`u${u.s}-${u.n}`)}</div><div><b>${u.n}. ${esc(uname(u))}</b><div class="mute small">${u.oc.length} öğrenme çıktısı · ${u.etk.length} etkinlik · ${u.q.length} soru</div></div><div class="hb"><div class="small mute">${u.saat} ders saati</div><div class="hbar"><i style="width:${u.saat * 10}%"></i></div></div></a>`).join('');
 
