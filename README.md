@@ -47,6 +47,7 @@ firebase deploy --only hosting,firestore
 - `eokul/` E-Okul Veri Aktarma Sistemi (Öğretmen araçları → E-Okul Veri Aktarma, `#eokul`). Çanta'da giriş yapan öğretmenin verisi Firestore `olcek/{uid}` belgesine kaydedilir; tek başına açılınca tarayıcıda saklanır.
 - `turnuva7/` Tasarım ve Teknoloji Turnuvası, 7. sınıf 1. ünite (Ders oyunları ve Üniteler → 7. sınıf, `#turnuva7`).
 - `atolye8/` Tasarım Atölyesi Oyunu, 8. sınıf (Ders oyunları ve Üniteler → 8. sınıf, `#atolye8`).
+- Zeka Oyunları (Benim Uygulamalarım → Zeka Oyunları, `#zeka`): ayrı depodaki https://leventsanlils-png.github.io/ak-l-ve-zeka-oyunlar-/ uygulaması Çanta içinde iframe ile açılır.
 
 ## Uygulama olarak kurma
 
