@@ -69,6 +69,7 @@ const IC = {
  takip:'<path d="M9 6h12M9 12h12M9 18h12"/><path d="M3 6l1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18h4"/>',
  'atolye8':'<path d="M12 2l8 4.5v9L12 20l-8-4.5v-9z"/><path d="M4 6.5l8 4.5 8-4.5M12 11v9"/><circle cx="18.5" cy="19.5" r="2.5"/>',
  'turnuva7':'<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8M9 18h6"/>',
+ 'zeka':'<path d="M12 3a4 4 0 0 0-4 4 3.5 3.5 0 0 0-3 5.5A3.5 3.5 0 0 0 7 18a3 3 0 0 0 5 2 3 3 0 0 0 5-2 3.5 3.5 0 0 0 2-5.5A3.5 3.5 0 0 0 16 7a4 4 0 0 0-4-4z"/><path d="M12 3v18M8 10h2M14 10h2M8 15h2M14 15h2"/>',
  'eokul':'<rect x="3" y="4" width="12" height="9" rx="1"/><path d="M1 16h16"/><path d="M16 8a4 4 0 0 1 6 3.5A3 3 0 0 1 20 17h-3"/><path d="M19 11l-2 2 2 2"/><path d="M6 8h6M6 10.5h4"/>',
  'quiz-tahta':'<rect x="2" y="3" width="20" height="13" rx="1"/><path d="M12 16v3M7 22l5-3 5 3"/><path d="M10 7.5a2 2 0 0 1 4 .5c0 1.5-2 1.5-2 3M12 13h.01"/>',
  canta:'<rect x="3" y="8" width="18" height="13" rx="3"/><path d="M8.5 8V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V8M3 13h18M10.5 13v2h3v-2"/>',
@@ -148,7 +149,12 @@ const MINE = [
   ['atolye8', 'Tasarım Atölyesi Oyunu', '3B tasarım, akıllı ürünler, sensörler, inovatif ürün ve tanıtım bölümleriyle atölye oyunu.', '8. sınıf · oyun'],
   ['turnuva7', 'Tasarım ve Teknoloji Turnuvası', '1. ünite için 2-4 oyunculu, süreye karşı takımlı turnuva.', '7. sınıf · oyun']
 ];
-R.uygulamalarim = () => V.innerHTML = band(`<h1>Benim Uygulamalarım</h1><p class="mute">Levent Şanlı'nın hazırladığı uygulamalar. Her biri Çanta'nın içinde açılır; akıllı tahta için "Ayrı pencerede aç" düğmesini kullanın.</p>${cards(MINE)}`);
+/* Zeka Oyunları: Levent Şanlı'nın ayrı yayındaki Akıl ve Zeka Oyunları uygulaması, Çanta içinde açılır */
+const ZEKA_URL = 'https://leventsanlils-png.github.io/ak-l-ve-zeka-oyunlar-/';
+const ZEKA = [
+  ['zeka', 'Akıl ve Zeka Oyunları', 'Akıl ve zeka oyunları uygulaması. Çanta içinde ya da akıllı tahtada ayrı pencerede oynanır.', 'Zeka oyunları · tüm sınıflar']
+];
+R.uygulamalarim = () => V.innerHTML = band(`<h1>Benim Uygulamalarım</h1><p class="mute">Levent Şanlı'nın hazırladığı uygulamalar. Her biri Çanta'nın içinde açılır; akıllı tahta için "Ayrı pencerede aç" düğmesini kullanın.</p>${cards(MINE)}<h2 class="gold" id="zeka-oyunlari" style="margin-top:28px">Zeka Oyunları</h2><p class="mute">Levent Şanlı'nın zeka oyunları. Kart Çanta içinde açılır.</p>${cards(ZEKA)}`);
 const SKILLS = [['eokul', 'E-Okul veri aktarma'], ['dersplani', 'Ders planı hazırla'], ['yillik', 'Yıllık plan'], ['quiz-tahta', 'Tahtada yarışma'], ['secici', 'Rastgele öğrenci seç'], ['gruplar', 'Grup oluştur'], ['sayac', 'Sayaç'], ['puan', 'Puan tablosu'], ['rubrik', 'Rubrik ve not'], ['takip', 'Çıktı takibi'], ['eskiz', 'Eskiz tahtası']];
 /* ---------- JARVIS: Çanta'daki tüm bilgilerden soru-cevap (çevrimdışı, yapay zekâ servisi yok) ---------- */
 let voice = S.get('ses', true);
@@ -157,7 +163,7 @@ const STOP = new Set('ne nedir nelerdir neler nedr nasil nasildir hangi hangisi 
 const NAV = /\b(ac|acar|acar misin|acin|acsana|aciver|baslat|baslatir misin|git|gotur|goster)\b/;
 /* "E-okul nerede?" gibi yer soruları: sayfayı bulur, nerede olduğunu söyler ve açar */
 const WHERE = /\b(nerede|nerde|neresi|nereden|nereye)\b|hangi (sayfa|bolum)/;
-const yerOf = d => { if (d.kind == 'unite') return 'Üniteler'; const y = []; [[GAMES, 'Ders oyunları'], [APPS, 'Öğrenci uygulamaları'], [TOOLS, 'Öğretmen araçları'], [MINE, 'Benim Uygulamalarım']].forEach(([l, n]) => { if (l.some(x => x[0] == d.h)) y.push(n); }); return y.join(' ve '); };
+const yerOf = d => { if (d.kind == 'unite') return 'Üniteler'; const y = []; [[GAMES, 'Ders oyunları'], [APPS, 'Öğrenci uygulamaları'], [TOOLS, 'Öğretmen araçları'], [MINE, 'Benim Uygulamalarım'], [ZEKA, 'Benim Uygulamalarım · Zeka Oyunları']].forEach(([l, n]) => { if (l.some(x => x[0] == d.h)) y.push(n); }); return y.join(' ve '); };
 const toks = x => fold(x).replace(/\be okul/g, 'eokul').split(' ').filter(w => w.length > 1);
 const stem = w => w.length >= 6 ? w.slice(0, w.length - 2) : w.length == 5 ? w.slice(0, 4) : w;
 let KB = null, KBX = null;
@@ -207,7 +213,7 @@ const buildKB = () => {
   (T.scamper || []).forEach(([l, a, d]) => out.push(mk('tanim', `SCAMPER ${l}: ${a}`, `SCAMPER'da ${l} harfi "${a}" demektir: ${d}`, 'scamper', 'scamper')));
   if (T.scamper) out.push(mk('tanim', 'SCAMPER', `SCAMPER, ürünü yeniden tasarlamak için yedi soru tekniğidir: ${T.scamper.map(x => `${x[0]}, ${x[1]}`).join('; ')}.`, 'scamper', 'scamper', 'inovasyon'));
   Object.entries(T.rubrikler || {}).forEach(([k, a]) => out.push(mk('bilgi', `Rubrik: ${k}`, `${k} rubriğinin ölçütleri: ${a.join(', ')}. Düzeyler: ${(T.duzeyler || []).join(', ')}.`, 'rubrik', 'rubrik', 'olcut degerlendirme not')));
-  [...GAMES.map(x => [...x, 'oyun']), ...APPS.map(x => [...x, 'öğrenci uygulaması']), ...TOOLS.map(x => [...x, 'öğretmen aracı']), ...MINE.map(x => [x[0], x[1], x[2], x[3]])].forEach(([h, t, d, w]) => out.push(mk('arac', t, `${t} (${w}): ${d}`, h, h, h)));
+  [...GAMES.map(x => [...x, 'oyun']), ...APPS.map(x => [...x, 'öğrenci uygulaması']), ...TOOLS.map(x => [...x, 'öğretmen aracı']), ...MINE.map(x => [x[0], x[1], x[2], x[3]]), ...ZEKA.map(x => [x[0], x[1], x[2], x[3]])].forEach(([h, t, d, w]) => out.push(mk('arac', t, `${t} (${w}): ${d}`, h, h, h)));
   out.push(mk('bilgi', 'MEB 2026-2027 çalışma takvimi', 'MEB 2026-2027 takvimi: okullar 14 Eylül 2026\'da açılır. Birinci ara tatil 16-20 Kasım, yarıyıl tatili 25 Ocak-5 Şubat, ikinci ara tatil 8-12 Mart. Okullar 25 Haziran 2027\'de kapanır.', 'yillik', 'yillik', 'okul acilis kapanis tatil ara yariyil karne ne zaman tarih takvim'));
   out.push(mk('bilgi', 'Ders saatleri', 'Teknoloji ve Tasarım dersi 7. ve 8. sınıfta yılda 72 saattir: 70 saat ünitelere, 2 saat okul temelli planlamaya ayrılır. 7. sınıfta 9, 8. sınıfta 8 ünite vardır.', 'uniteler', 'unite', 'kac saat haftalik unite sayisi'));
   return KB = out;
@@ -318,7 +324,7 @@ R.ana = () => {
    <form class="cmd" id="cmd"><input id="aq" placeholder="Jarvis'e sor… örn. keşif nedir, 8. sınıf 4. ünite, akıllı saksı nasıl çalışır" aria-label="Jarvis'e soru" autocomplete="off"><button type="button" class="btn alt" id="mic" aria-label="Sesli soru sor" title="Sesli soru sor">🎤</button><button class="btn" aria-label="Gönder">→</button></form>
   </div>
   <div class="dr"><h2 class="gold">Benim Uygulamalarım</h2>
-   ${MINE.map(k => `<a class="day" href="#${k[0]}"><span class="dot"></span><span><b>${esc(k[1])}</b><br><span class="small">${esc(k[3])}</span></span></a>`).join('')}
+   ${[...MINE, ...ZEKA].map(k => `<a class="day" href="#${k[0]}"><span class="dot"></span><span><b>${esc(k[1])}</b><br><span class="small">${esc(k[3])}</span></span></a>`).join('')}
    <h2 class="gold" style="margin-top:18px">Günüm</h2><p class="note" style="margin-top:-6px">Bu haftanın üniteleri MEB 2026-27 takvimine göre.</p>
    ${DAY.map((d, i) => `<a class="day ${i == 1 + (sn == 8) ? 'on' : ''}" href="${d[2]}"><span class="dot"></span><span><b>${esc(d[0])}</b><br><span class="small">${esc(d[1])}</span></span></a>`).join('')}
    <h2 class="gold" style="margin-top:18px">Hızlı araçlar</h2>${SKILLS.map(k => `<a class="skill" href="#${k[0]}">▶ ${k[1]}</a>`).join('')}
@@ -994,13 +1000,14 @@ R.rubrik = () => {
 /* ---------- TOOL: yearly plan ---------- */
 /* E-Okul Veri Aktarma: Levent Şanlı'nın ayrı aracı, Çanta içinde tam ekran çalışır (eokul/index.html) */
 const embed = (src, title, back, backLabel) => {
-  src += '?v=202612150556';
+  if (!/^https?:/.test(src)) src += '?v=202612150556';
   V.innerHTML = `<section style="max-width:1240px;margin:0 auto;padding:10px 16px"><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px"><a class="btn sm alt" href="#${back}">‹ ${backLabel}</a><a class="btn sm alt" href="${src}" target="_blank" rel="noopener">Ayrı pencerede aç ↗</a></div>
   <iframe src="${src}" title="${title}" allow="fullscreen" style="width:100%;height:calc(100vh - 150px);min-height:560px;border:1px solid var(--line);border-radius:14px;background:#0b0b0c;display:block"></iframe></section>`;
 };
 R.eokul = () => embed('eokul/index.html', 'E-Okul Veri Aktarma Sistemi', 'uygulamalarim', 'Benim Uygulamalarım');
 R.turnuva7 = () => embed('turnuva7/index.html', 'Tasarım ve Teknoloji Turnuvası', 'uygulamalarim', 'Benim Uygulamalarım');
 R.atolye8 = () => embed('atolye8/index.html', 'Tasarım Atölyesi Oyunu', 'uygulamalarim', 'Benim Uygulamalarım');
+R.zeka = () => embed(ZEKA_URL, 'Akıl ve Zeka Oyunları', 'uygulamalarim', 'Benim Uygulamalarım');
 R.yillik = () => {
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const par = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -1218,7 +1225,7 @@ const route = () => {
   V.oninput = V.onchange = null;
   const h = (location.hash || '#ana').slice(1), [p, a, b] = h.split('-');
   if (GATE(p)) { $$('#nav a').forEach(x => x.classList.remove('on')); return; }
-  const sec = { giris: 'x', cikis: 'x', yonetim: 'yonetim', ana: 'ana', uniteler: 'unite', unite: 'unite', oyunlar: 'oyun', ogrenci: 'ogrenci', ogretmen: 'ogretmen', uygulamalarim: 'benim', eokul: 'benim', atolye8: 'benim', turnuva7: 'benim' }[p] || (GAMES.some(g => g[0] == p) ? 'oyun' : APPS.some(g => g[0] == p) ? 'ogrenci' : 'ogretmen');
+  const sec = { giris: 'x', cikis: 'x', yonetim: 'yonetim', ana: 'ana', uniteler: 'unite', unite: 'unite', oyunlar: 'oyun', ogrenci: 'ogrenci', ogretmen: 'ogretmen', uygulamalarim: 'benim', eokul: 'benim', atolye8: 'benim', turnuva7: 'benim', zeka: 'benim' }[p] || (GAMES.some(g => g[0] == p) ? 'oyun' : APPS.some(g => g[0] == p) ? 'ogrenci' : 'ogretmen');
   $$('#nav a').forEach(x => x.classList.toggle('on', x.dataset.s == sec));
   if (p == 'quiz' && a == 'tahta') R.quiz(null, null, true);
   else if (R[p] && p[0] != '_') R[p](a, b); else R.ana();
